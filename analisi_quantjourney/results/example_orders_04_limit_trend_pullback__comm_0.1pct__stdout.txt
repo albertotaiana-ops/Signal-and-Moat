@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders04_LimitTrendPullback
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    104,574.40
+  Total Return:          4.57%
+  Ann. Volatility:       3.28%
+  Max Drawdown:         -2.89%
+  Sharpe Ratio:        0.0953
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.35s
+  Data Fetch:            0.02s
+  Data Prep:             0.02s
+  Calculation:           0.28s
+  Reporting:             0.03s
+============================================================
+

@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders01_MarketSMACross
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    107,835.10
+  Total Return:          7.84%
+  Ann. Volatility:       6.23%
+  Max Drawdown:         -4.96%
+  Sharpe Ratio:        0.3212
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.43s
+  Data Fetch:            0.02s
+  Data Prep:             0.02s
+  Calculation:           0.36s
+  Reporting:             0.03s
+============================================================
+

@@ -1,0 +1,20 @@
+section,metric,value
+Return,Annualized return,2.27%
+Return,Total return,4.57%
+Return,MTD,-0.73%
+Return,QTD,-1.50%
+Return,YTD,-0.87%
+Return,1Y,-0.83%
+Return,3Y annualized,n/a
+Return,5Y annualized,n/a
+Risk,Sharpe ratio,0.70
+Risk,Sortino ratio,1.00
+Risk,Max drawdown,-2.89%
+Risk,Calmar ratio,0.79
+Risk,Recovery factor,0.79
+Risk,Annualized volatility,3.28%
+Consistency,Winning days,36.20%
+Consistency,Winning months,44.00%
+Trading,Average daily turnover,1.71%
+Trading,Annualized turnover,432.05%
+Trading,Total traded notional,n/a

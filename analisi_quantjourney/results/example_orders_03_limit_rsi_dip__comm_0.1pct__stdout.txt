@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders03_LimitRSIDip
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    103,642.58
+  Total Return:          3.64%
+  Ann. Volatility:       5.84%
+  Max Drawdown:         -7.30%
+  Sharpe Ratio:       -0.0040
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.33s
+  Data Fetch:            0.02s
+  Data Prep:             0.02s
+  Calculation:           0.26s
+  Reporting:             0.04s
+============================================================
+

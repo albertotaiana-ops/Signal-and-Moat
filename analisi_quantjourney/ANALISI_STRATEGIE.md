@@ -1,0 +1,86 @@
+# Analisi e classificazione delle strategie: quantjourney-bt
+
+**Repository analizzato:** [QuantJourneyOrg/quantjourney-bt](https://github.com/QuantJourneyOrg/quantjourney-bt), versione `0.13.1`, clone del 27/11/2026, branch `main`
+**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Come richiesto, analizzo solo **i primi 5 file in ordine alfabetico**: `example_orders_01` … `example_orders_05`.
+
+---
+
+## 1. Esplorazione del repository (Step 1)
+
+| Elemento | Contenuto |
+|:--|:--|
+| `backtester/` | Motore proprietario (≈ 2.400 righe in `core.py`): fill engine con ordini market/limit/stop/stop-limit/trailing/bracket/OCO, modelli di slippage e commissioni, ledger contabile, metriche e report |
+| `strategies/` | 51 esempi autonomi più un `README.md` con l'idea di ciascuno |
+| `tests/` | ~20 file pytest (motore, esecuzione, dati locali). Una sola fixture di prezzi: `tests/fixtures/observations/prices_two_years.csv`, **sintetica** |
+| `_local/` | Script `download_yfinance.py` per un universo fisso di 50 titoli. **Nessun dato reale versionato** |
+| `strategy.py` / `strategy.sh` | Launcher CLI (`--check`, `--data-file`, `--sample-data`, `--all`) |
+| Dipendenze | `requirements.txt` / `pyproject.toml`: `pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn`, `httpx`, `pydantic`, `quantjourney_ti` (indicatori). Extra opzionali: `yfinance`, `pyarrow`, `optuna`. Python ≥ 3.11 |
+| Fonte dati di default | API cloud `qj-api`, che richiede `QJ_API_KEY`. In alternativa CSV/Parquet locale (`source="local"`) |
+
+**Modello di esecuzione** (`backtester/execution/simulator.py` e `fill_engine.py`). Per ogni barra *t* il ciclo è:
+costruzione barra → **esecuzione degli ordini pendenti sull'OHLC di t** → mark-to-market del NAV alla chiusura di t → callback `_compute_orders(t)`.
+
+Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo da *t+1* in poi: i market order all'apertura, i limit/stop al prezzo di trigger o a un'apertura migliore. Lo slippage all'apertura usa il volume della barra precedente. **Il motore è quindi strutturalmente privo di look-ahead nell'esecuzione.** L'ho verificato sui fill reali: rapporto mediano prezzo di fill / apertura del giorno = 1,000 (± slippage).
+
+---
+
+## 2. Tabella riassuntiva
+
+| # | Strategia | Tipologia | Ingresso | Uscita | Ordini | Stop Loss | Take Profit | Position sizing | Stato |
+|:--|:--|:--|:--|:--|:--|:--:|:--:|:--|:--|
+| O01 | Market SMA Crossover | Trend Following | SMA20 incrocia sopra SMA50 | SMA20 incrocia sotto SMA50 | Market | ❌ | ❌ | 18% NAV per ETF (cap 25%) | ✅ Funzionante, bug minore |
+| O02 | Market RSI Reversion | Mean Reversion | RSI14 < 35 | RSI14 > 60 | Market | ❌ | ❌ (uscita a segnale) | 12% NAV (cap 20%) | ✅ Funzionante |
+| O03 | Limit RSI Dip Buyer | Mean Reversion (passiva) | RSI14 < 40, buy-limit −1,5% sotto la chiusura (valido 3 barre) | Sell-limit +3% sul prezzo medio, rinnovato ogni 3 barre | Limit | ❌ | ✅ +3% | 15% NAV (cap 25%) | ⚠️ Funzionante, rischio strutturale |
+| O04 | Limit Trend Pullback | Trend Following con ingresso su pullback | Close > SMA50, buy-limit −1% (valido 2 barre) | TP limit +4%, oppure market se close < SMA50 | Limit + Market | ✅ implicito (rottura SMA50) | ✅ +4% | 12% NAV (cap 20%) | ✅ Funzionante, difetto logico minore |
+| O05 | Stop Breakout Entry | Breakout / Momentum | Buy-stop a +0,2% sopra il massimo delle 20 chiusure precedenti (valido 5 barre) | Uscita a tempo: market dopo 10 barre | Stop + Market | ❌ | ❌ | 10% NAV (cap 20%) | ⚠️ Funzionante, possibile bug sui dati |
+
+**Asset e timeframe** (comuni a tutte e 5): universo `SPY`, `QQQ`, `IWM` (ETF azionari USA molto liquidi), barre **giornaliere**, periodo originale 2001–2026, benchmark SPY. Le regole sono pensate per ETF azionari long-only. Non c'è nulla di specifico per crypto o FX: niente short, niente lotti.
+
+**Costi originali:** slippage fisso di 3–5 bps. Commissioni `PerShareCommission($0,005/azione, min $1)` per O01 e O05, `FixedBpsCommission(1 bp)` per O02, O03 e O04.
+
+---
+
+## 3. Schede delle singole strategie
+
+### O01: Market SMA Crossover (`example_orders_01_market_sma_cross.py`)
+- **Tipologia:** Trend Following classico a doppia media mobile ("golden/death cross").
+- **Logica:** per ogni ETF calcola `signal = 1 se SMA20 > SMA50`. Compra a mercato quando il segnale passa da 0 a 1 e la posizione è flat, vende tutto quando passa da 1 a 0. Lo stato precedente è in `self._prev_signal`.
+- **Rischio:** nessuno stop né take profit. L'uscita avviene solo sull'incrocio ribassista, che arriva in ritardo. Size fissa al 18% del NAV, quindi al massimo il 54% investito.
+- **Stato:** completo e funzionante.
+- **Bug minore:** `_prev_signal` parte da 0 per default. Alla prima barra con SMA50 valida la strategia compra quindi ogni ETF già in trend **anche senza un incrocio reale**. Nel test: acquisto di SPY e QQQ il 12/02/2025, primo giorno utile, con SMA20 già sopra SMA50. Correzione suggerita: inizializzare `_prev_signal` con il segnale della prima barra valida senza operare.
+
+### O02: Market RSI Mean Reversion (`example_orders_02_market_rsi_reversion.py`)
+- **Tipologia:** Mean Reversion (ipervenduto/ipercomprato).
+- **Logica:** compra a mercato se RSI(14) < 35 e la posizione è flat. Vende tutto se RSI(14) > 60.
+- **Rischio:** **nessuno stop loss.** Se il prezzo continua a scendere la posizione resta aperta finché l'RSI non risale sopra 60, senza alcun limite temporale né di prezzo. Size 12% NAV.
+- **Stato:** completo e funzionante. Template minimale.
+- **Nota:** l'assenza di stop combinata con l'uscita solo "in profitto probabile" gonfia il win rate dei trade chiusi (vedi `RISULTATI_TEST.md`).
+
+### O03: Limit RSI Dip Buyer (`example_orders_03_limit_rsi_dip.py`)
+- **Tipologia:** Mean Reversion passiva con ordini limit.
+- **Logica:** con RSI(14) < 40 piazza un buy-limit all'1,5% sotto la chiusura, valido 3 barre. Una volta in posizione piazza un sell-limit a +3% sul prezzo medio di carico, valido 3 barre e ripiazzato a ogni scadenza.
+- **Rischio:** take profit fisso al 3%, **nessuno stop loss e nessuna uscita a tempo o a segnale.** È un profilo "vendi solo in profitto": ogni trade chiuso è per costruzione vincente (win rate 100% sui trade chiusi) mentre le perdite restano latenti nelle posizioni aperte. Payoff asimmetrico sfavorevole: guadagno limitato al 3%, perdita illimitata. Size 15% NAV.
+- **Stato:** funzionante, ma va rivisto prima di qualunque uso reale: aggiungere uno stop o un time-exit.
+- **Nota:** la docstring del README parla di "weak RSI" senza soglia. Nel codice la soglia è 40, diversa dai 35 di O02.
+
+### O04: Limit Trend Pullback (`example_orders_04_limit_trend_pullback.py`)
+- **Tipologia:** Trend Following con ingresso "buy the dip" nel trend.
+- **Logica:** se close > SMA50 piazza un buy-limit all'1% sotto la chiusura, valido 2 barre. In posizione mette un take profit limit a +4% sul prezzo medio, valido 5 barre e rinnovato. Se la chiusura scende sotto la SMA50 cancella tutto ed esce a mercato.
+- **Rischio:** take profit +4% e stop "dinamico" sulla rottura della SMA50, che funziona da trailing stop di trend. È la gestione del rischio più completa delle 5. Size 12% NAV.
+- **Stato:** completo e funzionante.
+- **Difetto logico minore:** se il trend si rompe mentre il buy-limit è ancora pendente e la posizione è flat, l'ordine **non viene cancellato** (il ramo `pos == 0 and pending` non fa nulla) e può essere eseguito sotto la SMA50, contro la regola stessa. L'impatto è limitato dalla validità di 2 barre.
+
+### O05: Stop Breakout Entry (`example_orders_05_stop_breakout_entry.py`)
+- **Tipologia:** Breakout / Momentum di breve, tipo canale di Donchian sulle chiusure.
+- **Logica:** da flat piazza un buy-stop a `max(adj_close delle 20 barre precedenti) × 1,002`, valido 5 barre. Dopo l'esecuzione tiene la posizione esattamente 10 barre ed esce a mercato.
+- **Rischio:** **nessuno stop né take profit.** L'unica protezione è l'uscita a tempo, quindi il rischio massimo per trade è il movimento di 10 sedute. Size 10% NAV.
+- **Stato:** funzionante. Lo slicing `iloc[idx-20:idx]` esclude correttamente la barra corrente, quindi niente look-ahead.
+- **Possibile bug (dipende dai dati):** il livello di breakout è calcolato su `adj_close`, mentre lo stop scatta sui prezzi `open/high` delle barre. Se la fonte dati fornisce OHLC **non aggiustati** e `adj_close` aggiustato per i dividendi, il livello risulta artificialmente più basso del prezzo reale e il buy-stop scatta subito all'apertura senza un vero breakout. Su un backtest 2001–2026 lo scarto tra SPY raw e adjusted supera il 30%. Nel mio test i dati sono auto-adjusted (`close == adj_close`), quindi il problema non si manifesta. Non ho potuto verificare cosa restituisce `qj-api`. Correzione suggerita: usare `close` o `high` sulla stessa base di prezzo delle barre di esecuzione.
+
+---
+
+## 4. Osservazioni trasversali
+- **Codice pulito e omogeneo.** Le 5 strategie condividono lo stesso scheletro (`_credentials`, `_has_pending`, `_compute_orders`, `main`): sono template didattici, non sistemi di produzione.
+- **Sizing su `bar.close`, esecuzione all'apertura successiva.** Il numero di azioni è calcolato sulla chiusura di *t* ma l'ordine viene eseguito all'apertura di *t+1*. Lo scarto è piccolo e non è un bias. Il `max_position_size` del costruttore fa da cap di sicurezza.
+- **Nessuna strategia usa leva o short.** L'esposizione media è bassa (9–35%, vedi risultati), il che rende scorretto il confronto "rendimento assoluto vs buy & hold" senza aggiustare per il rischio.
+- **Overfitting:** le soglie (35/60, 40, 1,5%, 3%, 4%, 20/10 barre) sono valori "tondi" senza ottimizzazione visibile nel codice. Rischio basso di data snooping nei file, ma nessuna validazione out-of-sample inclusa (gli esempi `wf_*` esistono a parte).

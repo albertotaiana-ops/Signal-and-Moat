@@ -1,0 +1,77 @@
+{
+  "backtest_period": {
+    "end": "2026-11-25",
+    "start": "2024-11-27"
+  },
+  "backtester_version": "0.13.1",
+  "base_currency": "USD",
+  "benchmark": {
+    "name": "SPDR S&P 500 ETF Trust",
+    "symbol": "SPY"
+  },
+  "data_source": "local_csv",
+  "dataset_id": null,
+  "execution_mode": "orders",
+  "granularity": "1d",
+  "initial_capital": 100000.0,
+  "instruments": [
+    "SPY",
+    "QQQ",
+    "IWM"
+  ],
+  "local_data": {
+    "actual_end": "2026-11-25",
+    "actual_start": "2024-11-27",
+    "csv_config": false,
+    "file_name": "etf_2y_daily.csv",
+    "input_format": "csv",
+    "price_basis": "all OHLC adjusted; volume as supplied",
+    "requested_end": "2026-11-25",
+    "requested_start": "2024-11-27",
+    "rows": 500,
+    "sha256": "6b0ae34404ac6a7966719bb1a6b842f9962898d7bde29e3b243b7f68c6d21aa6",
+    "sha256_basis": "file_bytes",
+    "state_initialization": "observed prices; derived input returns; neutral pre-trade state",
+    "symbols": [
+      "SPY",
+      "QQQ",
+      "IWM"
+    ]
+  },
+  "metadata_generated_at": "2026-11-27T22:04:34.295844+00:00",
+  "no_reports": false,
+  "package_name": "quantjourney-bt",
+  "plot_dpi": 300,
+  "python": {
+    "executable": "/tmp/claude-0/-home-user-Signal-and-Moat/d3fee623-2ff1-5a66-89e7-ec922e9e9552/scratchpad/venv/bin/python",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "version": "3.13.18"
+  },
+  "quiet": false,
+  "rebalance_policy": "RebalancePolicy(freq=D)",
+  "reporting_frequency": "daily",
+  "run_started_at": "2026-11-27T22:04:33.865634+00:00",
+  "runtime_options": {
+    "QJ_LOG_LEVEL": "INFO",
+    "QJ_NO_REPORTS": "0",
+    "QJ_OUTPUT_DIR": null,
+    "QJ_PLOT_DPI": null,
+    "QJ_QUIET": "0",
+    "QJ_REPORTING_FREQUENCY": null
+  },
+  "session_id": null,
+  "strategy_name": "ExampleOrders01_MarketSMACross",
+  "strategy_type": "Long-Short",
+  "strict_data_fetch": true,
+  "strict_reporting": false,
+  "theme_plots": "quantjourney",
+  "timings_seconds": {
+    "calculation_seconds": 0.3589280989999679,
+    "data_fetch_seconds": 0.01878517499994814,
+    "data_processing_seconds": 0.024499957999978506,
+    "metadata_seconds": 0.00010633699997697477,
+    "reporting_seconds": 0.027883591999966484,
+    "total_before_archive_seconds": 0.4301302009999972
+  }
+}
