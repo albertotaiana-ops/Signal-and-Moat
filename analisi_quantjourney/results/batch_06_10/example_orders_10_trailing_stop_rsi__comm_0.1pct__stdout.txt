@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders10_TrailingStopRSI
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $     93,020.65
+  Total Return:         -6.98%
+  Ann. Volatility:       4.93%
+  Max Drawdown:        -10.75%
+  Sharpe Ratio:       -1.1202
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.31s
+  Data Fetch:            0.02s
+  Data Prep:             0.02s
+  Calculation:           0.24s
+  Reporting:             0.02s
+============================================================
+

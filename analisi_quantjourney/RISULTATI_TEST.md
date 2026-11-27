@@ -1,4 +1,6 @@
-# Risultati dei backtest: quantjourney-bt, strategie O01–O05
+# Risultati dei backtest: quantjourney-bt, strategie O01–O10
+
+> Blocco 1 (O01–O05): §1–§6. **Blocco 2 (O06–O10): §7.** Classifica complessiva: §8. Setup, dati e costi identici per i due blocchi.
 
 ## 1. Setup del test (Step 3)
 
@@ -96,11 +98,92 @@
 
 ---
 
-## 7. Riproducibilità
+## 7. Blocco 2: strategie O06–O10
+
+Stesso setup del §1: stessi dati, periodo, wrapper e due scenari di costo. Risultati grezzi in `results/batch_06_10/`. In più ho aggiunto `wrappers/diagnose_exits.py`, che legge lo storico ordini del motore per classificare le uscite.
+
+### 7.1 Scenario A: commissione 0,1% per trade
+
+| Strategia | Rend. totale | Sharpe (rf 0) | Sharpe motore (rf 2%) | Max DD | Win rate | Trade chiusi | Fill | Costi comm. $ |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| O06 Protective Stop Loss | **+6,54%** | 0,64 | 0,26 | −3,94% | 58,3% | 12 | 24 | 370 |
+| O07 Stop-Limit Breakout | +2,20% | 0,42 | −0,32 | −2,10% | 52,8% | 53 | 106 | 1.060 |
+| O08 Stop-Limit Protection | +4,35% | 0,50 | 0,06 | −3,71% | 50,0% | 12 | 24 | 362 |
+| O09 Trailing Stop Trend | +4,12% | **0,81** | 0,03 | −2,88% | 58,3% | 12 | 24 | 362 |
+| O10 RSI + Trailing Stop | −6,98% | −0,72 | −1,12 | −10,75% | 25,0% | 40 | 82 | 1.151 |
+
+### 7.2 Scenario B: costi originali
+
+| Strategia | Rend. totale | Sharpe (rf 0) | Sharpe motore | Max DD | Win rate | Trade chiusi | Costi comm. $ |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| O06 Protective Stop Loss | +6,85% | 0,67 | 0,29 | −3,86% | 58,3% | 12 | 24 |
+| O07 Stop-Limit Breakout | +3,20% | 0,60 | −0,14 | −1,99% | 58,5% | 53 | 106 |
+| O08 Stop-Limit Protection | +4,73% | 0,54 | 0,10 | −3,63% | 50,0% | 12 | 24 |
+| O09 Trailing Stop Trend | +4,46% | 0,88 | 0,09 | −2,78% | 58,3% | 12 | 24 |
+| O10 RSI + Trailing Stop | −6,01% | −0,62 | −1,03 | −10,37% | 27,5% | 40 | 116 |
+
+Benchmark invariati: buy & hold SPY +22,45% con max DD −18,76%; equal-weight +21,04% con max DD −21,68%.
+
+### 7.3 Diagnostica delle uscite (scenario B)
+
+| Strategia | Esposizione media / max | Uscite per tipo | Note |
+|:--|:--|:--|:--|
+| O06 | 29,2% / 48,9% | 4 stop −5%, 8 incrocio | Nessuna posizione aperta a fine periodo |
+| O07 | 13,7% / 31,6% | 53 a tempo (12 barre) | **120 buy stop-limit su 176 scaduti senza fill** |
+| O08 | 25,1% / 46,8% | 5 stop-limit, 7 incrocio | Tutti gli stop-limit attivati sono stati eseguiti: nessun gap oltre il limite nel campione |
+| O09 | 11,9% / 45,7% | **12 su 12 da trailing** | L'uscita per incrocio ribassista non scatta mai |
+| O10 | 15,7% / 46,6% | 34 trailing, 6 RSI > 65 | **28 rientri entro ≤ 2 barre dopo lo stop**. 2 posizioni aperte a fine periodo, in leggero utile (+0,4% / +2,1%) |
+
+### 7.4 Lettura dei risultati
+1. **Esperimento controllato sulle uscite.** O01, O06, O08 e O09 hanno lo stesso ingresso SMA20/50 e cambiano solo l'uscita. Aggiungere uno stop **riduce il drawdown** (O01 −4,96% → O06 −3,94% → O08 −3,71% → O09 −2,88%) **a costo di rendimento** (+7,84% → +6,54% → +4,35% → +4,12%). Il trailing 4% di O09 ottiene lo Sharpe migliore di tutte e 10 le strategie, ma resta investito solo l'11,9% del tempo: è un'uscita molto "nervosa" per ETF azionari.
+2. **O07 rispetto a O05.** Il limite di prezzo sull'ingresso dimezza circa il numero di trade e riduce il rendimento (+2,20% contro +2,63% nello scenario A). In questo campione il fill risk ha tolto più trade buoni che cattivi.
+3. **O10 è la peggiore delle 10.** Il trailing stop del 5% applicato a ingressi su ipervenduto viene colpito di continuo dalla prosecuzione del ribasso. Il rientro immediato moltiplica le perdite: P&L mediano −423 $ per trade. Non è un problema di parametri ma di logica (vedi §7.5).
+4. **Commissioni 0,1%:** impatto contenuto sulle strategie SMA (−0,3/−0,4 pp), più alto su O07 (−1,0 pp) e O10 (−1,0 pp).
+
+### 7.5 Bug, errori di runtime e bias: blocco 2
+
+| # | Tipo | Strategia | Gravità | Descrizione |
+|:--|:--|:--|:--:|:--|
+| 10 | Errori di runtime | O06–O10 | ✅ nessuno | Tutte girano senza eccezioni in entrambi gli scenari |
+| 11 | Look-ahead bias | O06–O10 | ✅ assente | Stessa esecuzione a *t+1* del blocco 1. O07 esclude la barra corrente dal canale |
+| 12 | Bug logico (churn) | O10 | 🔴 alta | Dopo lo stop l'RSI è ancora sotto 38 e la strategia ricompra subito: 28 rientri su 34 stop. Serve un cooldown o un ingresso a "incrocio" dell'RSI |
+| 13 | Assunzione intrabar | O09, O10 (motore) | 🟠 media | Il trailing viene aggiornato con il massimo della barra e poi verificato sul minimo della stessa barra, presumendo che il massimo venga prima. Su dati giornalieri il percorso è ignoto. Caso verificatosi in 6 uscite su 34 per O10 e in 0 su 12 per O09 |
+| 14 | Possibile bug sui dati | O07 | 🟠 media | Canale su `adj_close` con trigger su OHLC, come O05. Con un limite stretto (+0,4%), dati non aggiustati farebbero anche scadere gli ordini |
+| 15 | Rischio di esecuzione | O08 | 🟡 bassa | Lo stop-limit può non essere eseguito su un gap. Il flag `_has_stop_limit` resta True e la protezione non viene ripiazzata. Non è successo nel campione |
+| 16 | Bug logico | O06, O08, O09 | 🟡 bassa | Ingresso alla prima barra valida senza un vero incrocio (come O01, 12/02/2025) |
+| 17 | Bug logico | O06, O08, O09, O10 | 🟡 bassa | Priorità `elif`: nella barra di aggancio dello stop, l'uscita a segnale viene ignorata |
+| 18 | Fragilità | O06, O08, O09, O10 | ℹ️ nota | Lo stato degli stop è tenuto in flag locali e non verificato sugli ordini attivi del motore |
+
+---
+
+## 8. Classifica complessiva (10 strategie, scenario A: commissione 0,1%)
+
+| # | Strategia | Tipologia | Rend. | Sharpe (rf 0) | Max DD | Giudizio |
+|:--|:--|:--|--:|--:|--:|:--|
+| 1 | O09 Trailing Stop Trend | Trend | +4,12% | 0,81 | −2,88% | Miglior rapporto rischio/rendimento, esposizione bassa |
+| 2 | O04 Limit Trend Pullback | Trend | +4,57% | 0,70 | −2,89% | Solida, ma sensibile ai costi (72 trade) |
+| 3 | O01 Market SMA Cross | Trend | +7,84% | 0,64 | −4,96% | Rendimento più alto, nessuno stop |
+| 4 | O06 Protective Stop Loss | Trend | +6,54% | 0,64 | −3,94% | Compromesso equilibrato |
+| 5 | O05 Stop Breakout | Breakout | +2,63% | 0,50 | −1,83% | Drawdown minimo, possibile bug sui dati |
+| 6 | O08 Stop-Limit Protection | Trend | +4,35% | 0,50 | −3,71% | Rischio gap non testato dal campione |
+| 7 | O07 Stop-Limit Breakout | Breakout | +2,20% | 0,42 | −2,10% | Fill risk elevato |
+| 8 | O03 Limit RSI Dip | Mean reversion | +3,64% | 0,34 | −7,30% | Win rate 100% illusorio, senza stop |
+| 9 | O02 Market RSI Reversion | Mean reversion | −0,34% | −0,01 | −6,67% | Senza stop, perdite latenti |
+| 10 | O10 RSI + Trailing Stop | Ibrida | −6,98% | −0,72 | −10,75% | Bug di rientro immediato |
+
+**Sintesi:** nel biennio 2025–2026 le strategie **trend-following** (O01, O04, O06, O09) dominano quelle **mean-reversion** (O02, O03, O10), coerentemente con un mercato in forte trend rialzista. Nessuna supera il buy & hold in rendimento assoluto. Tutte, tranne O10, hanno drawdown da 2 a 10 volte inferiori al benchmark.
+
+---
+
+## 9. Riproducibilità
 ```bash
 python -m venv venv && ./venv/bin/pip install -e "<quantjourney-bt>[reports,data]"
 ./venv/bin/python wrappers/download_data.py data/etf_2y_daily.csv
 ./venv/bin/python wrappers/run_backtests.py <quantjourney-bt> data/etf_2y_daily.csv results
+# blocco 2
+./venv/bin/python wrappers/run_backtests.py <quantjourney-bt> data/etf_2y_daily.csv results/batch_06_10 \
+  example_orders_06_stop_loss_protection,example_orders_07_stop_limit_breakout,example_orders_08_stop_limit_protection,example_orders_09_trailing_stop_trend,example_orders_10_trailing_stop_rsi
+./venv/bin/python wrappers/diagnose_exits.py <quantjourney-bt> data/etf_2y_daily.csv <strategie separate da virgola>
 ```
 In `results/` si trovano, per ogni strategia e scenario: curva NAV, blotter dei fill, round-trip, log, più `results.json` con tutte le metriche.
 

@@ -1,7 +1,7 @@
 # Analisi e classificazione delle strategie: quantjourney-bt
 
 **Repository analizzato:** [QuantJourneyOrg/quantjourney-bt](https://github.com/QuantJourneyOrg/quantjourney-bt), versione `0.13.1`, clone del 27/11/2026, branch `main`
-**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Come richiesto, analizzo solo **i primi 5 file in ordine alfabetico**: `example_orders_01` … `example_orders_05`.
+**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Analisi progressiva a blocchi di 5 file in ordine alfabetico. **Finora coperte 10 strategie:** blocco 1 `example_orders_01` … `05`, blocco 2 `example_orders_06` … `10`.
 
 ---
 
@@ -33,8 +33,13 @@ Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo 
 | O03 | Limit RSI Dip Buyer | Mean Reversion (passiva) | RSI14 < 40, buy-limit −1,5% sotto la chiusura (valido 3 barre) | Sell-limit +3% sul prezzo medio, rinnovato ogni 3 barre | Limit | ❌ | ✅ +3% | 15% NAV (cap 25%) | ⚠️ Funzionante, rischio strutturale |
 | O04 | Limit Trend Pullback | Trend Following con ingresso su pullback | Close > SMA50, buy-limit −1% (valido 2 barre) | TP limit +4%, oppure market se close < SMA50 | Limit + Market | ✅ implicito (rottura SMA50) | ✅ +4% | 12% NAV (cap 20%) | ✅ Funzionante, difetto logico minore |
 | O05 | Stop Breakout Entry | Breakout / Momentum | Buy-stop a +0,2% sopra il massimo delle 20 chiusure precedenti (valido 5 barre) | Uscita a tempo: market dopo 10 barre | Stop + Market | ❌ | ❌ | 10% NAV (cap 20%) | ⚠️ Funzionante, possibile bug sui dati |
+| O06 | Protective Stop Loss | Trend Following | SMA20 incrocia sopra SMA50 (come O01) | Stop fisso −5% dal prezzo medio, oppure incrocio ribassista a mercato | Market + Stop | ✅ −5% fisso | ❌ | 15% NAV (cap 25%) | ✅ Funzionante, bug minori |
+| O07 | Stop-Limit Breakout | Breakout / Momentum | Buy stop-limit: stop a +0,2% sopra il massimo a 20 chiusure, limite a +0,4% sopra lo stop (valido 5 barre) | Uscita a tempo: market dopo 12 barre | Stop-Limit + Market | ❌ | ❌ | 10% NAV (cap 20%) | ⚠️ Funzionante, stesso possibile bug sui dati di O05 |
+| O08 | Stop-Limit Protection | Trend Following | SMA20 incrocia sopra SMA50 (come O01) | Stop-limit di vendita: stop −4%, limite −4,5%; oppure incrocio ribassista | Market + Stop-Limit | ⚠️ −4% (può non eseguire su gap) | ❌ | 15% NAV (cap 25%) | ✅ Funzionante, bug minori |
+| O09 | Trailing Stop Trend | Trend Following | SMA20 incrocia sopra SMA50 (come O01) | Trailing stop 4% dal massimo, oppure incrocio ribassista | Market + Trailing Stop | ✅ trailing 4% | ❌ (trailing) | 15% NAV (cap 25%) | ✅ Funzionante, bug minori |
+| O10 | RSI + Trailing Stop | Mean Reversion (ingresso) e trend (uscita) | RSI14 < 38 | Trailing stop 5%, oppure RSI14 > 65 a mercato | Market + Trailing Stop | ✅ trailing 5% | ❌ (uscita a segnale) | 15% NAV (cap 25%) | 🔴 Funzionante ma con bug di rientro immediato |
 
-**Asset e timeframe** (comuni a tutte e 5): universo `SPY`, `QQQ`, `IWM` (ETF azionari USA molto liquidi), barre **giornaliere**, periodo originale 2001–2026, benchmark SPY. Le regole sono pensate per ETF azionari long-only. Non c'è nulla di specifico per crypto o FX: niente short, niente lotti.
+**Asset e timeframe** (comuni a tutte e 10): universo `SPY`, `QQQ`, `IWM` (ETF azionari USA molto liquidi), barre **giornaliere**, periodo originale 2001–2026, benchmark SPY. Le regole sono pensate per ETF azionari long-only. Non c'è nulla di specifico per crypto o FX: niente short, niente lotti.
 
 **Costi originali:** slippage fisso di 3–5 bps. Commissioni `PerShareCommission($0,005/azione, min $1)` per O01 e O05, `FixedBpsCommission(1 bp)` per O02, O03 e O04.
 
@@ -77,10 +82,51 @@ Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo 
 - **Stato:** funzionante. Lo slicing `iloc[idx-20:idx]` esclude correttamente la barra corrente, quindi niente look-ahead.
 - **Possibile bug (dipende dai dati):** il livello di breakout è calcolato su `adj_close`, mentre lo stop scatta sui prezzi `open/high` delle barre. Se la fonte dati fornisce OHLC **non aggiustati** e `adj_close` aggiustato per i dividendi, il livello risulta artificialmente più basso del prezzo reale e il buy-stop scatta subito all'apertura senza un vero breakout. Su un backtest 2001–2026 lo scarto tra SPY raw e adjusted supera il 30%. Nel mio test i dati sono auto-adjusted (`close == adj_close`), quindi il problema non si manifesta. Non ho potuto verificare cosa restituisce `qj-api`. Correzione suggerita: usare `close` o `high` sulla stessa base di prezzo delle barre di esecuzione.
 
+### O06: Protective Stop Loss (`example_orders_06_stop_loss_protection.py`)
+- **Tipologia:** Trend Following. Ingresso identico a O01, più uno stop di protezione.
+- **Logica:** compra a mercato sull'incrocio rialzista SMA20/SMA50. Alla prima barra in cui vede la posizione aperta, aggancia uno **stop di vendita al 95% del prezzo medio di carico**. Il flag `_has_stop` impedisce di duplicarlo. Esce a mercato sull'incrocio ribassista, cancellando prima lo stop.
+- **Rischio:** stop loss fisso −5%, non trailing. Gli ordini sono GTC per default nel motore, quindi lo stop resta attivo finché viene eseguito o cancellato. Size 15% NAV.
+- **Stato:** completo e funzionante. Nel test: 4 uscite da stop e 8 da incrocio.
+- **Bug minori:**
+  1. Stesso difetto di O01 su `_prev_signal` = 0 iniziale: ingresso senza un vero incrocio il 12/02/2025 su SPY e QQQ.
+  2. **Priorità dei rami `elif`:** nella barra in cui lo stop viene agganciato, il ramo "aggancia stop" viene valutato prima dell'uscita per incrocio ribassista. Se l'incrocio cade proprio in quella barra, l'uscita a segnale viene persa e `_prev_signal` passa a 0: la posizione resta protetta solo dallo stop fino al ciclo successivo. È un caso raro, perché richiede un incrocio entro un giorno dall'ingresso.
+
+### O07: Stop-Limit Breakout (`example_orders_07_stop_limit_breakout.py`)
+- **Tipologia:** Breakout / Momentum. Variante di O05 con prezzo massimo d'ingresso.
+- **Logica:** buy **stop-limit**: lo stop si attiva a `max(adj_close delle 20 barre precedenti) × 1,002`, il limite è a `stop × 1,004`. Se il prezzo apre o corre oltre il limite, l'ordine non viene eseguito. Validità 5 barre. Uscita a tempo a mercato dopo 12 barre.
+- **Rischio:** nessuno stop né take profit. Uscita solo a tempo. Size 10% NAV.
+- **Stato:** funzionante. Nel test **120 ordini su 176 sono scaduti senza esecuzione** (mai attivati, oppure attivati ma con prezzo oltre il limite): è il "fill risk" che l'esempio vuole mostrare.
+- **Possibile bug sui dati:** stesso problema di O05. Il livello è calcolato su `adj_close`, il trigger sulle barre OHLC. Con dati non aggiustati, il limite stretto (+0,4%) farebbe anche **scadere** molti ordini, perché il prezzo reale sarebbe già sopra il limite.
+
+### O08: Stop-Limit Protection (`example_orders_08_stop_limit_protection.py`)
+- **Tipologia:** Trend Following. Stesso ingresso di O01/O06.
+- **Logica:** come O06, ma la protezione è uno **stop-limit di vendita** con stop a −4% e limite a −4,5% dal prezzo medio.
+- **Rischio:** lo stop-limit evita di vendere sotto il −4,5%, ma **su un gap ribassista oltre il limite non viene eseguito**. La posizione resta allora scoperta finché il prezzo non risale al limite o arriva l'incrocio ribassista. Siccome `_has_stop_limit` resta True, la protezione non viene ripiazzata. Nel test, su un mercato senza gap estremi, i 5 stop-limit attivati sono stati tutti eseguiti.
+- **Stato:** funzionante. Ha gli stessi due bug minori di O06 (ingresso iniziale senza incrocio, priorità degli `elif`).
+
+### O09: Trailing Stop Trend (`example_orders_09_trailing_stop_trend.py`)
+- **Tipologia:** Trend Following con uscita a trailing stop.
+- **Logica:** ingresso sull'incrocio SMA20/SMA50. Il motore gestisce un **trailing stop del 4%** dal massimo raggiunto, aggiornato a ogni barra. Uscita alternativa sull'incrocio ribassista.
+- **Rischio:** trailing stop 4%, che protegge il capitale e i profitti. Size 15% NAV.
+- **Stato:** funzionante. Nel test **tutte e 12 le uscite sono avvenute per trailing stop**: con il 4% su ETF azionari lo stop scatta sempre prima dell'incrocio ribassista, che di fatto non viene mai usato. L'esposizione media scende all'11,9% contro il 35% di O01.
+- **Bug minori:** come O06 (ingresso iniziale senza incrocio, priorità degli `elif`).
+- **Assunzione del motore:** nella stessa barra il riferimento del trailing viene alzato con il **massimo** e poi confrontato con il **minimo**, quindi si presume che il massimo sia arrivato prima del minimo. Con dati giornalieri l'ordine reale non è noto. Non è un look-ahead in senso stretto, ma rende ottimistico o pessimistico il prezzo di uscita a seconda del percorso. Nel test non ha avuto effetto su O09 (0 casi su 12).
+
+### O10: RSI Entry with Trailing Stop (`example_orders_10_trailing_stop_rsi.py`)
+- **Tipologia:** ibrida, con ingresso Mean Reversion e uscita da trend.
+- **Logica:** compra a mercato con RSI14 < 38. Aggancia un trailing stop del 5% ed esce a mercato con RSI14 > 65.
+- **Rischio:** trailing 5%. Size 15% NAV.
+- **Stato:** funzionante, ma **con un bug di logica grave nella pratica**.
+- **Bug "falling knife" (rientro immediato):** quando il trailing stop chiude la posizione durante una discesa, l'RSI è quasi sempre ancora sotto 38. Alla barra successiva la strategia **ricompra subito**, senza un periodo di attesa né la conferma di un nuovo segnale. Nel test **28 uscite da stop su 34 sono state seguite da un riacquisto entro 2 barre**. Il risultato è una sequenza di piccole perdite (40 trade, win rate 25–27%, P&L mediano −423 $ per trade). Correzione suggerita: un cooldown dopo lo stop, oppure riarmare l'ingresso solo dopo che l'RSI è risalito sopra la soglia (logica a "incrocio" anziché a livello).
+- **Bug minore:** priorità degli `elif` come O06. Nella barra di aggancio del trailing, un RSI > 65 non genera l'uscita.
+- **Assunzione intrabar:** 6 trailing su 34 sono scattati nella stessa barra che ha fissato il nuovo massimo (vedi O09).
+
 ---
 
 ## 4. Osservazioni trasversali
 - **Codice pulito e omogeneo.** Le 5 strategie condividono lo stesso scheletro (`_credentials`, `_has_pending`, `_compute_orders`, `main`): sono template didattici, non sistemi di produzione.
 - **Sizing su `bar.close`, esecuzione all'apertura successiva.** Il numero di azioni è calcolato sulla chiusura di *t* ma l'ordine viene eseguito all'apertura di *t+1*. Lo scarto è piccolo e non è un bias. Il `max_position_size` del costruttore fa da cap di sicurezza.
+- **Famiglia SMA20/50 (O01, O06, O08, O09):** stesso ingresso e quattro uscite diverse. È un esperimento controllato utile: confronta nel report l'effetto di stop fisso, stop-limit e trailing sullo stesso segnale. Tutte e quattro condividono il bug dell'ingresso iniziale senza incrocio.
+- **Stop e stato interno:** O06, O08, O09 e O10 tengono un flag (`_has_stop`, `_has_trail`…) invece di interrogare il motore sugli ordini attivi. Funziona, ma è fragile: se un ordine venisse rifiutato o cancellato dal motore, il flag resterebbe True e la posizione resterebbe senza protezione.
 - **Nessuna strategia usa leva o short.** L'esposizione media è bassa (9–35%, vedi risultati), il che rende scorretto il confronto "rendimento assoluto vs buy & hold" senza aggiustare per il rischio.
 - **Overfitting:** le soglie (35/60, 40, 1,5%, 3%, 4%, 20/10 barre) sono valori "tondi" senza ottimizzazione visibile nel codice. Rischio basso di data snooping nei file, ma nessuna validazione out-of-sample inclusa (gli esempi `wf_*` esistono a parte).

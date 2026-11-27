@@ -7,7 +7,7 @@ del costruttore (sorgente dati, periodo, commissioni, output dei report).
 Regole di ingresso/uscita, sizing, slippage e indicatori restano quelli originali.
 
 Uso:
-    python wrappers/run_backtests.py <repo_quantjourney-bt> <csv_dati> <out_dir>
+    python wrappers/run_backtests.py <repo_quantjourney-bt> <csv_dati> <out_dir> [strategia1,strategia2,...]
 """
 
 from __future__ import annotations
@@ -40,6 +40,8 @@ STRATEGIES = [
     "example_orders_04_limit_trend_pullback",
     "example_orders_05_stop_breakout_entry",
 ]
+if len(sys.argv) > 4:
+    STRATEGIES = [x.strip() for x in sys.argv[4].split(",") if x.strip()]
 
 prices = pd.read_csv(DATA, parse_dates=["date"])
 PERIOD = {

@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders08_StopLimitProtection
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    104,727.13
+  Total Return:          4.73%
+  Ann. Volatility:       4.53%
+  Max Drawdown:         -3.63%
+  Sharpe Ratio:        0.0960
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.48s
+  Data Fetch:            0.02s
+  Data Prep:             0.03s
+  Calculation:           0.41s
+  Reporting:             0.02s
+============================================================
+
