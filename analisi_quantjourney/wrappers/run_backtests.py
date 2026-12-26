@@ -77,23 +77,27 @@ def round_trips(trades: pd.DataFrame) -> pd.DataFrame:
     rows = []
     if trades.empty:
         return pd.DataFrame(rows)
-    trades = trades.sort_values("timestamp")
+    trades = trades.sort_values("timestamp", kind="stable")
     for inst, grp in trades.groupby("instrument"):
-        pos = 0.0
-        cash = 0.0
-        entry_ts = None
+        pos, cash, entry_ts = 0.0, 0.0, None
         for _, t in grp.iterrows():
             qty = float(t["quantity"])
-            side = str(t["side"]).upper()
-            signed = qty if side.startswith("B") else -qty
-            if pos == 0:
-                entry_ts = t["timestamp"]
-                cash = 0.0
-            cash += -signed * float(t["price"]) - float(t.get("transaction_cost", 0.0) or 0.0)
-            pos += signed
-            if abs(pos) < 1e-9:
-                rows.append({"instrument": inst, "entry": entry_ts, "exit": t["timestamp"], "pnl": cash})
-                pos = 0.0
+            signed = qty if str(t["side"]).upper().startswith("B") else -qty
+            # nozionale per unità (include moltiplicatore e lotto del contratto)
+            unit = float(t["trade_value"]) / qty if "trade_value" in t else float(t["price"])
+            cost = float(t.get("transaction_cost", 0.0) or 0.0) / qty
+            left = signed
+            while abs(left) > 1e-9:
+                closing = pos != 0 and (pos > 0) != (left > 0)
+                step = max(-abs(pos), min(abs(pos), left)) if closing else left
+                if pos == 0:
+                    entry_ts, cash = t["timestamp"], 0.0
+                cash += -step * abs(unit) - cost * abs(step)
+                pos += step
+                left -= step
+                if abs(pos) < 1e-9:
+                    rows.append({"instrument": inst, "entry": entry_ts, "exit": t["timestamp"], "pnl": cash})
+                    pos = 0.0
     return pd.DataFrame(rows)
 
 
@@ -138,6 +142,10 @@ def run_one(name: str, scenario: str, comm_factory) -> dict:
                 show_text_reports=False, save_text_reports=False,
                 save_portfolio_plots=False, show_portfolio_plots=False,
             )
+            from intraday_payload import repo_specs
+            specs = repo_specs(kwargs["instruments"])
+            if specs:
+                kwargs["contract_specs"] = specs
             if comm_factory is not None:
                 kwargs["commission_scheme"] = comm_factory()
             captured["kwargs"] = {k: repr(v) for k, v in kwargs.items()}
@@ -145,9 +153,9 @@ def run_one(name: str, scenario: str, comm_factory) -> dict:
             captured["self"] = self
 
         async def _fetch_market_data(self):
-            if self._granularity == "1d":
+            from intraday_payload import build_payload, needs_adapter
+            if not needs_adapter(self._granularity, self.instruments):
                 return await super()._fetch_market_data()
-            from intraday_payload import build_payload
             self._api_response = build_payload(DATA, self.instruments)
             self.session_id = self.dataset_id = None
 
@@ -185,7 +193,7 @@ def benchmarks() -> dict:
     for sym in close.columns:
         out[f"Buy&Hold {sym}"] = metrics(close[sym] / close[sym].iloc[0] * 100_000, pd.DataFrame())
     ew = (close / close.iloc[0]).mean(axis=1) * 100_000
-    out["Buy&Hold EW (SPY/QQQ/IWM)"] = metrics(ew, pd.DataFrame())
+    out["Buy&Hold EW"] = metrics(ew, pd.DataFrame())
     return out
 
 

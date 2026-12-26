@@ -1,0 +1,95 @@
+{
+  "period": {
+    "start": "2024-11-27",
+    "end": "2026-11-25"
+  },
+  "data_file": "futures_2y_daily.csv",
+  "strategies": {
+    "example_orders_20_futures_donchian_contracts|originale": {
+      "total_return_pct": 1.291972591371504,
+      "sharpe": 0.11541724803539656,
+      "max_drawdown_pct": -15.20677789217837,
+      "n_fills": 172,
+      "n_round_trips": 20,
+      "win_rate_pct": 40.0,
+      "total_costs": 1162.5,
+      "final_nav": 2025839.4518274302,
+      "open_positions_at_end": 3,
+      "engine_sharpe": -0.09566604875903893,
+      "commission_scheme": "PerShareCommission(cost_per_share=2.5, min_per_order=2.5, max_pct=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=1.0)"
+    },
+    "example_orders_20_futures_donchian_contracts|comm_0.1pct": {
+      "total_return_pct": 1.3249501234590122,
+      "sharpe": 0.11729480559041132,
+      "max_drawdown_pct": -14.395431508014589,
+      "n_fills": 155,
+      "n_round_trips": 20,
+      "win_rate_pct": 45.0,
+      "total_costs": 23883.412985298506,
+      "final_nav": 2026499.0024691802,
+      "open_positions_at_end": 3,
+      "engine_sharpe": -0.09507798761039113,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=1.0)"
+    }
+  },
+  "errors": {},
+  "benchmarks": {
+    "Buy&Hold CL=F": {
+      "total_return_pct": 21.76949764596192,
+      "sharpe": 0.44755578821989156,
+      "max_drawdown_pct": -39.30942468285325,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 121769.49764596192,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold GC=F": {
+      "total_return_pct": 33.93689837714155,
+      "sharpe": 0.7122649794617266,
+      "max_drawdown_pct": -33.90117390988174,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 133936.89837714157,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold MES=F": {
+      "total_return_pct": 19.630091438071485,
+      "sharpe": 0.6065870505258749,
+      "max_drawdown_pct": -18.542106117150748,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 119630.09143807148,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold MNQ=F": {
+      "total_return_pct": 25.403593907653878,
+      "sharpe": 0.5961120307423211,
+      "max_drawdown_pct": -22.501741533898123,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 125403.59390765388,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EW": {
+      "total_return_pct": 25.18502034220722,
+      "sharpe": 0.7783822430686028,
+      "max_drawdown_pct": -17.278407307580178,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 125185.02034220722,
+      "open_positions_at_end": 0
+    }
+  }
+}

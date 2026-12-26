@@ -1,7 +1,7 @@
 # Analisi e classificazione delle strategie: quantjourney-bt
 
 **Repository analizzato:** [QuantJourneyOrg/quantjourney-bt](https://github.com/QuantJourneyOrg/quantjourney-bt), versione `0.13.1`, clone del 27/11/2026, branch `main`
-**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Analisi progressiva a blocchi di 5 file in ordine alfabetico. **Finora coperte 15 strategie:** blocco 1 `example_orders_01` … `05`, blocco 2 `06` … `10`, blocco 3 `11` … `15`.
+**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Analisi progressiva a blocchi di 5 file in ordine alfabetico. **Finora coperte 20 strategie (tutte quelle a ordini):** blocco 1 `example_orders_01` … `05`, blocco 2 `06` … `10`, blocco 3 `11` … `15`, blocco 4 `16` … `20`.
 
 ---
 
@@ -43,8 +43,13 @@ Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo 
 | O13 | Bracket RSI Reversion | Mean Reversion | RSI14 < 35 | Bracket +4% / −2%, o RSI14 > 70 | Bracket | ✅ −2% (attivo dalla barra successiva) | ✅ +4% | 15% NAV (cap 25%) | 🔴 Funzionante ma con rientro immediato |
 | O14 | OCO Dip or Breakout | Ibrida (reversion / breakout), senza segnale | Ogni 5 barre: buy-limit −2% e buy-stop +2% in OCO | A tempo: market dopo 10 barre | OCO + Market | ❌ | ❌ | 10% NAV (cap 20%) | ⚠️ Funzionante, ingresso senza filtro |
 | O15 | Intraday 5m Bracket Reversion | Mean Reversion intraday | RSI14 < 30 su barre 5m | Bracket +0,6% / −0,4% | Bracket | ✅ −0,4% | ✅ +0,6% | 20% NAV (cap 25%) | 🔴 Rientro immediato; periodo non riproducibile; serve adattatore dati |
+| O16 | Intraday 30m Stop Breakout | Breakout intraday | Buy-stop a +0,1% sopra il massimo di 12 barre (valido 3 barre) | A tempo: market dopo 8 barre | Stop + Market | ❌ | ❌ | 20% NAV per ordine, **cumulabile** | 🔴 Ordini duplicati, leva involontaria fino a 181% |
+| O17 | Monthly Rotation | Momentum cross-sectional | Primo giorno del mese: compra i 3 migliori per rendimento a 126 barre | Vende chi esce dai primi 3 | Market | ❌ | ❌ | NAV/3 ai nuovi ingressi, nessun ribilanciamento | ⚠️ Funzionante, leva fino a 109% |
+| O18 | Signal-Change Rotation | Trend Following | SMA20 incrocia sopra SMA50 | SMA20 incrocia sotto SMA50 | Market | ❌ | ❌ | 18% NAV | ✅ Funzionante, di fatto un doppione di O01 |
+| O19 | FX Momentum Lots | Time-series momentum FX, long/short | Segno del rendimento a 126 barre | Inversione del segno (rivalutata ogni barra) | Market | ❌ | ❌ | Lotti interi: rischio ATR 0,5%, nozionale 20% | ⚠️ Funzionante, forte whipsaw |
+| O20 | Futures Donchian | Trend Following (breakout), long/short | Chiusura oltre il massimo/minimo a 55 barre | Breakout opposto (o size arrotondata a zero) | Market | ❌ | ❌ | Contratti interi: rischio ATR 0,5%, nozionale 25%, margine 15% | 🔴 Il sizing azzera le posizioni |
 
-**Asset e timeframe** (comuni a O01–O14; O15 usa barre da 5 minuti): universo `SPY`, `QQQ`, `IWM` (ETF azionari USA molto liquidi), barre **giornaliere**, periodo originale 2001–2026, benchmark SPY. Le regole sono pensate per ETF azionari long-only. Non c'è nulla di specifico per crypto o FX: niente short, niente lotti.
+**Asset e timeframe** (O01–O14 e O18: come segue. O15: barre 5m. O16: barre 30m. O17: 8 ETF multi-asset. O19: 4 coppie FX. O20: 4 future continui): universo `SPY`, `QQQ`, `IWM` (ETF azionari USA molto liquidi), barre **giornaliere**, periodo originale 2001–2026, benchmark SPY. Le regole sono pensate per ETF azionari long-only. Non c'è nulla di specifico per crypto o FX: niente short, niente lotti.
 
 **Costi originali:** slippage fisso di 3–5 bps. Commissioni `PerShareCommission($0,005/azione, min $1)` per O01 e O05, `FixedBpsCommission(1 bp)` per O02, O03 e O04.
 
@@ -164,14 +169,47 @@ Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo 
   2. rientro immediato: **92 stop su 121** seguiti da un nuovo ingresso entro 2 barre;
   3. il guadagno target (0,6%) è dello stesso ordine di grandezza dei costi: andata e ritorno allo 0,1% per lato costa 0,2%, un terzo del target.
 
+### O16: Intraday 30m Stop Breakout (`example_orders_16_intraday_30m_stop_breakout.py`)
+- **Tipologia:** Breakout intraday.
+- **Logica:** a ogni barra, se flat, invia un buy-stop a +0,1% sopra il massimo delle 12 barre precedenti (20% NAV, valido 3 barre). Uscita a mercato dopo 8 barre.
+- **Rischio:** nessuno stop, nessuna chiusura di fine giornata.
+- **Bug grave (ordini duplicati):** manca il controllo `_has_pending`. Restano attivi fino a 3 buy-stop contemporanei, che continuano a eseguirsi anche a posizione aperta: **75 acquisti aggiuntivi** su 134 totali. Un ETF arriva al 63% del NAV e il portafoglio al **181% di esposizione lorda**, cioè a leva non voluta e non dichiarata.
+- **Altro:** `_entry_bar` è fissato all'invio dell'ordine, non al fill. Periodo hardcoded (`2026-05-16` → `2026-07-11`) non più scaricabile, `_recent_period()` mai usata.
+
+### O17: Monthly Event-Driven Rotation (`example_orders_17_monthly_rotation_orders.py`)
+- **Tipologia:** Momentum cross-sectional (rotazione).
+- **Universo:** SPY, EFA, EEM, TLT, IEF, GLD, DBC, VNQ. Giornaliero.
+- **Logica:** alla prima barra del mese classifica per rendimento a 126 barre; vende chi esce dai primi 3 e compra i nuovi entrati per NAV/3.
+- **Rischio:** nessuno stop. Nessun filtro di momentum assoluto: compra i «migliori» anche se tutti negativi. Le posizioni mantenute **non vengono ribilanciate**, quindi i pesi derivano.
+- **Note:** acquisti dimensionati sulla chiusura e senza verifica della liquidità: esposizione fino al 109% (cassa leggermente negativa).
+
+### O18: Signal-Change Rotation (`example_orders_18_signal_change_rotation_orders.py`)
+- **Tipologia:** Trend Following.
+- **Logica:** identica a O01 (SMA20/50, 18% NAV); cambiano solo lo slippage (3 bps contro 5) e l'assenza di `cancel_all` e del controllo sugli ordini pendenti.
+- **Stato:** funzionante. Stesso bug dell'ingresso iniziale senza incrocio. Il nome «rotation» è fuorviante: non confronta gli asset tra loro.
+
+### O19: FX Momentum con lotti standard (`example_orders_19_fx_momentum_lots.py`)
+- **Tipologia:** Time-series momentum long/short su EURUSD, GBPUSD, AUDUSD, NZDUSD. Capitale 1.000.000 $.
+- **Logica:** direzione = segno di (chiusura attuale − chiusura 126 barre prima). Lotti interi = minimo tra rischio ATR(20) allo 0,5% e nozionale al 20%.
+- **Rischio:** il «rischio ATR» dimensiona la posizione ma **non è uno stop**. Margine e swap overnight non modellati (dichiarato nella docstring).
+- **Difetto:** nessuna banda di tolleranza. Quando il prezzo oscilla attorno al livello di 126 barre prima la posizione si inverte di continuo (94 trade chiusi).
+
+### O20: Futures Donchian (`example_orders_20_futures_donchian_contracts.py`)
+- **Tipologia:** Trend Following a breakout, long/short, su MES, MNQ, CL, GC. Capitale 2.000.000 $.
+- **Logica:** long se chiusura > massimo a 55 barre, short se < minimo, altrimenti mantiene. Contratti interi limitati da rischio ATR, nozionale e margine (specifiche da `COMMON_SPECS` del repo).
+- **Rischio:** nessuno stop, l'uscita è solo il breakout opposto.
+- **Bug di dimensionamento:** se il calcolo dà **0 contratti** la posizione viene chiusa e la direzione si perde (`sign(0)`), fino a un nuovo breakout. Sull'oro accade appena ATR > 100 o prezzo > 5.000 $: nel gennaio 2026 la strategia esce dal trend a 5.178 $ per il solo limite di nozionale.
+- **Limiti dichiarati:** serie continue senza gestione dei roll, niente margini di variazione.
+
 ---
 
 ## 4. Osservazioni trasversali
 - **Codice pulito e omogeneo.** Le 5 strategie condividono lo stesso scheletro (`_credentials`, `_has_pending`, `_compute_orders`, `main`): sono template didattici, non sistemi di produzione.
-- **Sizing su `bar.close`, esecuzione all'apertura successiva.** Il numero di azioni è calcolato sulla chiusura di *t* ma l'ordine viene eseguito all'apertura di *t+1*. Lo scarto è piccolo e non è un bias. Il `max_position_size` del costruttore fa da cap di sicurezza.
+- **Sizing su `bar.close`, esecuzione all'apertura successiva.** Il numero di azioni è calcolato sulla chiusura di *t* ma l'ordine viene eseguito all'apertura di *t+1*. Lo scarto è piccolo e non è un bias. **Correzione:** in una versione precedente di questo report ho scritto che `max_position_size` fa da cap di sicurezza. È **falso**: in modalità ordini il parametro non viene applicato (`core.py`, «not enforced (orders mode…)»), compare solo nei report. I «cap» indicati in tabella sono quindi nominali. L'effetto è visibile in O16 e O17.
 - **Famiglia SMA20/50 (O01, O06, O08, O09):** stesso ingresso e quattro uscite diverse. È un esperimento controllato utile: confronta nel report l'effetto di stop fisso, stop-limit e trailing sullo stesso segnale. Tutte e quattro condividono il bug dell'ingresso iniziale senza incrocio.
+- **`max_position_size` non applicato** in modalità ordini: nessuna strategia ha un vero limite di esposizione a livello di motore.
 - **Bracket (O12, O13, O15):** stop e TP si attivano solo dalla barra successiva all'ingresso. È un limite del motore, non delle strategie.
 - **Rientro dopo stop (O10, O13, O15):** le tre strategie che entrano su RSI a *livello* con stop stretto ricomprano subito. È il difetto ricorrente più costoso.
 - **Stop e stato interno:** O06, O08, O09 e O10 tengono un flag (`_has_stop`, `_has_trail`…) invece di interrogare il motore sugli ordini attivi. Funziona, ma è fragile: se un ordine venisse rifiutato o cancellato dal motore, il flag resterebbe True e la posizione resterebbe senza protezione.
-- **Nessuna strategia usa leva o short.** L'esposizione media è bassa (9–35%, vedi risultati), il che rende scorretto il confronto "rendimento assoluto vs buy & hold" senza aggiustare per il rischio.
+- **Leva e short (O01–O15):** nessuna. Cambia nel blocco 4: O16 e O17 usano leva involontaria, O19 e O20 vanno short. L'esposizione media è bassa (9–35%, vedi risultati), il che rende scorretto il confronto "rendimento assoluto vs buy & hold" senza aggiustare per il rischio.
 - **Overfitting:** le soglie (35/60, 40, 1,5%, 3%, 4%, 20/10 barre) sono valori "tondi" senza ottimizzazione visibile nel codice. Rischio basso di data snooping nei file, ma nessuna validazione out-of-sample inclusa (gli esempi `wf_*` esistono a parte).

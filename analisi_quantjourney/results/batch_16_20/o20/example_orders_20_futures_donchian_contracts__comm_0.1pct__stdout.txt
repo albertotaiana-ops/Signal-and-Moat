@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders20_FuturesDonchianContracts
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   MES=F, MNQ=F, CL=F, GC=F
+────────────────────────────────────────────────────────────
+  Initial NAV:  $  2,000,000.00
+  Final NAV:    $  2,026,499.00
+  Total Return:          1.32%
+  Ann. Volatility:       9.41%
+  Max Drawdown:        -14.40%
+  Sharpe Ratio:       -0.0951
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.61s
+  Data Fetch:            0.02s
+  Data Prep:             0.01s
+  Calculation:           0.55s
+  Reporting:             0.02s
+============================================================
+

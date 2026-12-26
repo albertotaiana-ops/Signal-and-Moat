@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders16_IntradayStopBreakout30m
+  Backtester: v0.13.1
+  Period:   2026-10-28 → 2026-12-24
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $     98,807.31
+  Total Return:         -1.19%
+  Ann. Volatility:      15.02%
+  Max Drawdown:         -7.70%
+  Sharpe Ratio:       -0.5616
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.31s
+  Data Fetch:            0.02s
+  Data Prep:             0.01s
+  Calculation:           0.26s
+  Reporting:             0.02s
+============================================================
+

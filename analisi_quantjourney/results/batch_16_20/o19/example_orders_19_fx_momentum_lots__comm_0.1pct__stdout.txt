@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders19_FXMomentumLots
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-26
+  Assets:   EURUSD=X, GBPUSD=X, AUDUSD=X, NZDUSD=X
+────────────────────────────────────────────────────────────
+  Initial NAV:  $  1,000,000.00
+  Final NAV:    $    932,173.25
+  Total Return:         -6.78%
+  Ann. Volatility:       2.76%
+  Max Drawdown:         -9.63%
+  Sharpe Ratio:       -1.9508
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.48s
+  Data Fetch:            0.03s
+  Data Prep:             0.02s
+  Calculation:           0.41s
+  Reporting:             0.03s
+============================================================
+

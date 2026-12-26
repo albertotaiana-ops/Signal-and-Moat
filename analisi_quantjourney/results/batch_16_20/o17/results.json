@@ -1,0 +1,139 @@
+{
+  "period": {
+    "start": "2024-11-27",
+    "end": "2026-11-25"
+  },
+  "data_file": "etf8_2y_daily.csv",
+  "strategies": {
+    "example_orders_17_monthly_rotation_orders|originale": {
+      "total_return_pct": 23.396940474156636,
+      "sharpe": 0.8804820568247937,
+      "max_drawdown_pct": -13.657812588690032,
+      "n_fills": 19,
+      "n_round_trips": 8,
+      "win_rate_pct": 62.5,
+      "total_costs": 44.40500000000001,
+      "final_nav": 123396.94047415662,
+      "open_positions_at_end": 3,
+      "engine_sharpe": 0.7269934961737766,
+      "commission_scheme": "PerShareCommission(cost_per_share=0.005, min_per_order=1.0, max_pct=0.005)",
+      "slippage_model": "FixedBpsSlippage(bps=3.0)"
+    },
+    "example_orders_17_monthly_rotation_orders|comm_0.1pct": {
+      "total_return_pct": 22.728200844386002,
+      "sharpe": 0.8583258209464211,
+      "max_drawdown_pct": -13.860545941815328,
+      "n_fills": 19,
+      "n_round_trips": 8,
+      "win_rate_pct": 62.5,
+      "total_costs": 774.6195232441023,
+      "final_nav": 122728.20084438601,
+      "open_positions_at_end": 3,
+      "engine_sharpe": 0.7050678364441135,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=3.0)"
+    }
+  },
+  "errors": {},
+  "benchmarks": {
+    "Buy&Hold DBC": {
+      "total_return_pct": 44.07927461229162,
+      "sharpe": 1.0872116076192664,
+      "max_drawdown_pct": -16.535184079041198,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 144079.27461229163,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EEM": {
+      "total_return_pct": 36.70238462188278,
+      "sharpe": 0.7849491733532371,
+      "max_drawdown_pct": -24.392637750607893,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 136702.38462188278,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EFA": {
+      "total_return_pct": 35.72873638601717,
+      "sharpe": 1.0009456644798582,
+      "max_drawdown_pct": -14.053486264516513,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 135728.73638601718,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold GLD": {
+      "total_return_pct": 34.481911074748226,
+      "sharpe": 0.7222267900189515,
+      "max_drawdown_pct": -34.89211556634946,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 134481.91107474823,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold IEF": {
+      "total_return_pct": 4.95062438130871,
+      "sharpe": 0.4717816876263916,
+      "max_drawdown_pct": -6.808452902213857,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 104950.6243813087,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold SPY": {
+      "total_return_pct": 22.445368472230708,
+      "sharpe": 0.6706099027902354,
+      "max_drawdown_pct": -18.755232117095133,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 122445.36847223071,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold TLT": {
+      "total_return_pct": -3.312904457466992,
+      "sharpe": -0.0969539825775413,
+      "max_drawdown_pct": -12.468993620476098,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 96687.095542533,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold VNQ": {
+      "total_return_pct": 4.7060966672406,
+      "sharpe": 0.2244429641758664,
+      "max_drawdown_pct": -17.45481415749486,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 104706.0966672406,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EW": {
+      "total_return_pct": 22.4726864697816,
+      "sharpe": 0.9816597370491862,
+      "max_drawdown_pct": -11.110461209528522,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 122472.6864697816,
+      "open_positions_at_end": 0
+    }
+  }
+}

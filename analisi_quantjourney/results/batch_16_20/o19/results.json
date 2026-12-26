@@ -1,0 +1,95 @@
+{
+  "period": {
+    "start": "2024-11-27",
+    "end": "2026-11-26"
+  },
+  "data_file": "fx_2y_daily.csv",
+  "strategies": {
+    "example_orders_19_fx_momentum_lots|originale": {
+      "total_return_pct": -3.8644205355495065,
+      "sharpe": -0.6944362862764496,
+      "max_drawdown_pct": -6.927412618238183,
+      "n_fills": 103,
+      "n_round_trips": 94,
+      "win_rate_pct": 30.851063829787233,
+      "total_costs": 283.16735049525005,
+      "final_nav": 961355.7946445049,
+      "open_positions_at_end": 4,
+      "engine_sharpe": -1.430164911254986,
+      "commission_scheme": "FixedBpsCommission(bps=0.1, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=0.5)"
+    },
+    "example_orders_19_fx_momentum_lots|comm_0.1pct": {
+      "total_return_pct": -6.782674728596594,
+      "sharpe": -1.2271909605006548,
+      "max_drawdown_pct": -9.633310041009102,
+      "n_fills": 99,
+      "n_round_trips": 94,
+      "win_rate_pct": 23.404255319148938,
+      "total_costs": 28050.234320965,
+      "final_nav": 932173.252714034,
+      "open_positions_at_end": 4,
+      "engine_sharpe": -1.9508142588523372,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=0.5)"
+    }
+  },
+  "errors": {},
+  "benchmarks": {
+    "Buy&Hold AUDUSD=X": {
+      "total_return_pct": 2.358702551438796,
+      "sharpe": 0.1685033375262357,
+      "max_drawdown_pct": -8.643694004135083,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 102358.7025514388,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EURUSD=X": {
+      "total_return_pct": 4.564587463779168,
+      "sharpe": 0.34696269391986984,
+      "max_drawdown_pct": -9.232594752380663,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 104564.58746377917,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold GBPUSD=X": {
+      "total_return_pct": 4.287939989836076,
+      "sharpe": 0.3303473034367024,
+      "max_drawdown_pct": -5.718344516912078,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 104287.93998983607,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold NZDUSD=X": {
+      "total_return_pct": -6.023196450292079,
+      "sharpe": -0.2741045251008731,
+      "max_drawdown_pct": -10.659093889325998,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 93976.80354970793,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EW": {
+      "total_return_pct": 1.2970083886904904,
+      "sharpe": 0.12259379412113058,
+      "max_drawdown_pct": -7.641785394929834,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 101297.00838869049,
+      "open_positions_at_end": 0
+    }
+  }
+}

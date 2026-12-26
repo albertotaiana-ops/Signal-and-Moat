@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders18_SignalChangeRotationOrders
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    107,950.03
+  Total Return:          7.95%
+  Ann. Volatility:       6.26%
+  Max Drawdown:         -4.94%
+  Sharpe Ratio:        0.3289
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.35s
+  Data Fetch:            0.01s
+  Data Prep:             0.02s
+  Calculation:           0.29s
+  Reporting:             0.02s
+============================================================
+

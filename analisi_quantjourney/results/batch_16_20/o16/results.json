@@ -1,0 +1,84 @@
+{
+  "period": {
+    "start": "2026-10-28",
+    "end": "2026-12-24"
+  },
+  "data_file": "etf_30m.csv",
+  "strategies": {
+    "example_orders_16_intraday_30m_stop_breakout|originale": {
+      "total_return_pct": 3.9602774459729373,
+      "sharpe": 1.4326074146542844,
+      "max_drawdown_pct": -4.892690316810988,
+      "n_fills": 192,
+      "n_round_trips": 58,
+      "win_rate_pct": 51.724137931034484,
+      "total_costs": 192.9,
+      "final_nav": 103960.27744597293,
+      "open_positions_at_end": 1,
+      "engine_sharpe": 1.5631391023495007,
+      "commission_scheme": "PerShareCommission(cost_per_share=0.005, min_per_order=1.0, max_pct=0.005)",
+      "slippage_model": "FixedBpsSlippage(bps=2.0)"
+    },
+    "example_orders_16_intraday_30m_stop_breakout|comm_0.1pct": {
+      "total_return_pct": -1.1926890507038879,
+      "sharpe": -0.34526810080340964,
+      "max_drawdown_pct": -7.702124570122482,
+      "n_fills": 192,
+      "n_round_trips": 58,
+      "win_rate_pct": 46.55172413793103,
+      "total_costs": 5186.780907660085,
+      "final_nav": 98807.31094929611,
+      "open_positions_at_end": 1,
+      "engine_sharpe": -0.5615524469258016,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=2.0)"
+    }
+  },
+  "errors": {},
+  "benchmarks": {
+    "Buy&Hold IWM": {
+      "total_return_pct": -4.534052528383459,
+      "sharpe": -1.023913131504796,
+      "max_drawdown_pct": -10.293395379424474,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 95465.94747161654,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold QQQ": {
+      "total_return_pct": -5.7751230511984275,
+      "sharpe": -0.7576687338117627,
+      "max_drawdown_pct": -15.911879470471401,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 94224.87694880157,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold SPY": {
+      "total_return_pct": -4.059410484297576,
+      "sharpe": -0.8488907772518363,
+      "max_drawdown_pct": -10.852586211512993,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 95940.58951570242,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EW": {
+      "total_return_pct": -4.789528687959832,
+      "sharpe": -0.9008499168354451,
+      "max_drawdown_pct": -11.700200063880084,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 95210.47131204017,
+      "open_positions_at_end": 0
+    }
+  }
+}

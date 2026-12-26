@@ -1,6 +1,6 @@
-# Risultati dei backtest: quantjourney-bt, strategie O01–O15
+# Risultati dei backtest: quantjourney-bt, strategie O01–O20
 
-> Blocco 1 (O01–O05): §1–§6. Blocco 2 (O06–O10): §7. **Blocco 3 (O11–O15): §8.** Classifica complessiva: §9. Setup, dati e costi identici, tranne O15 (barre a 5 minuti, §8.4).
+> Blocco 1 (O01–O05): §1–§6. Blocco 2 (O06–O10): §7. Blocco 3 (O11–O15): §8. **Blocco 4 (O16–O20): §9.** Classifica complessiva: §10. Setup identico salvo dove indicato (O15 §8.4; O16, O17, O19, O20 §9).
 
 ## 1. Setup del test (Step 3)
 
@@ -227,32 +227,107 @@ O14 chiude il periodo con 2 posizioni aperte, escluse dal win rate.
 
 ---
 
-## 9. Classifica complessiva (14 strategie giornaliere, scenario A: commissione 0,1%)
+## 9. Blocco 4: strategie O16–O20
 
-O15 è esclusa: periodo e timeframe diversi, non confrontabile.
+Risultati grezzi in `results/batch_16_20/`. Stesso periodo di 2 anni, con queste differenze:
 
-| # | Strategia | Tipologia | Rend. | Sharpe (rf 0) | Max DD | Giudizio |
-|:--|:--|:--|--:|--:|--:|:--|
-| 1 | O12 Bracket Trend | Trend | +4,74% | 1,23 | −2,75% | Rischio ben definito; solo 12 trade |
-| 2 | O09 Trailing Stop Trend | Trend | +4,12% | 0,81 | −2,88% | Buon rapporto rischio/rendimento, esposizione bassa |
-| 3 | O11 Trailing Stop-Limit | Trend | +3,77% | 0,80 | −2,81% | Quasi identica a O09, con rischio gap in più |
-| 4 | O04 Limit Trend Pullback | Trend | +4,57% | 0,70 | −2,89% | Solida, ma sensibile ai costi |
-| 5 | O01 Market SMA Cross | Trend | +7,84% | 0,64 | −4,96% | Rendimento più alto, nessuno stop |
-| 6 | O06 Protective Stop Loss | Trend | +6,54% | 0,64 | −3,94% | Compromesso equilibrato |
-| 7 | O05 Stop Breakout | Breakout | +2,63% | 0,50 | −1,83% | Drawdown minimo, possibile bug sui dati |
-| 8 | O08 Stop-Limit Protection | Trend | +4,35% | 0,50 | −3,71% | Rischio gap non testato |
-| 9 | O07 Stop-Limit Breakout | Breakout | +2,20% | 0,42 | −2,10% | Fill risk elevato |
-| 10 | O03 Limit RSI Dip | Mean reversion | +3,64% | 0,34 | −7,30% | Win rate 100% illusorio |
-| 11 | O14 OCO Dip or Breakout | Ibrida | +2,08% | 0,28 | −5,01% | Nessun segnale di ingresso |
-| 12 | O02 Market RSI Reversion | Mean reversion | −0,34% | −0,01 | −6,67% | Senza stop |
-| 13 | O10 RSI + Trailing Stop | Ibrida | −6,98% | −0,72 | −10,75% | Rientro immediato |
-| 14 | O13 Bracket RSI Reversion | Mean reversion | −7,03% | −0,99 | −8,09% | Rientro immediato |
+| Strategia | Dati | Adattamenti |
+|:--|:--|:--|
+| O16 | ETF, barre 30m, 41 sedute (28/10–24/12/2026) | adattatore intraday |
+| O17 | 8 ETF giornalieri (`etf8_2y_daily.csv`) | nessuno |
+| O18 | stesso file di O01 | nessuno |
+| O19 | 4 coppie FX (`fx_2y_daily.csv`) | adattatore simboli + specifiche `COMMON_SPECS` |
+| O20 | 4 future continui (`futures_2y_daily.csv`) | adattatore simboli + specifiche `COMMON_SPECS` |
 
-**Sintesi:** nel biennio testato le strategie **trend-following** occupano le prime posizioni e quelle **mean-reversion** le ultime. Nessuna batte il buy & hold in rendimento assoluto. Le differenze di Sharpe tra le prime posizioni, con 12–72 trade, **non sono statisticamente distinguibili**.
+Per questo blocco ho anche corretto il calcolo dei trade chiusi nel wrapper: ora gestisce posizioni short, inversioni in un solo fill e moltiplicatori di contratto. Per le strategie solo long precedenti il metodo è equivalente.
+
+### 9.1 Risultati
+
+| Strategia | Scenario | Rend. | Sharpe (rf 0) | Sharpe motore | Max DD | Win rate | Trade chiusi | Fill |
+|:--|:--|--:|--:|--:|--:|--:|--:|--:|
+| O16 30m Breakout | A 0,1% | −1,19% | −0,35 | −0,56 | −7,70% | 46,6% | 58 | 192 |
+| | B orig. | +3,96% | 1,43 | 1,56 | −4,89% | 51,7% | 58 | 192 |
+| O17 Monthly Rotation | A 0,1% | **+22,73%** | 0,86 | 0,71 | −13,86% | 62,5% | 8 | 19 |
+| | B orig. | +23,40% | 0,88 | 0,73 | −13,66% | 62,5% | 8 | 19 |
+| O18 Signal Change | A 0,1% | +7,95% | 0,65 | 0,33 | −4,94% | 58,3% | 12 | 24 |
+| | B orig. | +8,35% | 0,68 | 0,36 | −4,85% | 58,3% | 12 | 24 |
+| O19 FX Momentum | A 0,1% | −6,78% | −1,23 | −1,95 | −9,63% | 23,4% | 94 | 99 |
+| | B orig. | −3,86% | −0,69 | −1,43 | −6,93% | 30,9% | 94 | 103 |
+| O20 Futures Donchian | A 0,1% | +1,32% | 0,12 | −0,10 | −14,40% | 45,0% | 20 | 155 |
+| | B orig. | +1,29% | 0,12 | −0,10 | −15,21% | 40,0% | 20 | 172 |
+
+Posizioni aperte a fine periodo, escluse dal win rate: O16 1, O17 3, O19 4, O20 3.
+
+### 9.2 Benchmark: buy & hold equal-weight sullo stesso universo
+
+| Strategia | Intero periodo | Finestra attiva (dal primo trade) |
+|:--|:--|:--|
+| O16 | −4,79% (41 sedute) | stessa |
+| O17 | +22,47%, Sharpe 0,98, DD −11,11% | dal 02/07/2025: +13,13%, Sharpe 0,91, DD −10,43% |
+| O19 | +1,30%, DD −7,64% | dal 28/05/2025: −2,79%, DD −7,64% |
+| O20 | +25,19%, Sharpe 0,78, DD −17,28% | dal 28/02/2025: +22,38%, Sharpe 0,78, DD −17,12% |
+
+### 9.3 Lettura
+
+1. **O17** è la prima strategia il cui rendimento eguaglia o supera il buy & hold (+22,7% contro +13,1% nella finestra attiva), con Sharpe simile e drawdown più alto. Ha però solo 8 trade chiusi, un universo scelto a posteriori e un periodo in cui materie prime ed emergenti sono saliti molto: **non è evidenza di un edge**.
+2. **O16:** il risultato positivo nello scenario B dipende da ordini duplicati e leva fino a 181%. Con lo 0,1% diventa negativo (5.200 $ di commissioni su 100.000 $).
+3. **O18** replica O01 (+8,35% contro +8,26%): la differenza è il solo slippage.
+4. **O19** perde anche prima dei costi (circa −3,7%). La commissione dello 0,1% è molto superiore agli spread reali FX: lo scenario B è il più realistico.
+5. **O20:** i costi quasi uguali nei due scenari non significano che le commissioni non contino (1.200 $ contro 23.900 $). Cambiando il NAV cambia l'arrotondamento dei contratti, e quindi il percorso dei trade: il risultato è **molto instabile**.
+
+### 9.4 Bug e bias: blocco 4
+
+| # | Tipo | Strategia | Gravità | Descrizione |
+|:--|:--|:--|:--:|:--|
+| 28 | Look-ahead bias | O16–O20 | ✅ assente | Canali calcolati escludendo la barra corrente; esecuzione dalla barra successiva |
+| 29 | Ordini duplicati | O16 | 🔴 alta | Nessun `_has_pending`: 75 acquisti aggiuntivi, esposizione lorda fino a 181% |
+| 30 | Limite non applicato | Tutte (motore) | 🔴 alta | `max_position_size` ignorato in modalità ordini |
+| 31 | Sizing a zero | O20 | 🟠 media | 0 contratti chiude la posizione e perde la direzione |
+| 32 | Leva involontaria | O17 | 🟡 bassa | Esposizione fino a 109%, posizioni mantenute non ribilanciate |
+| 33 | Whipsaw | O19 | 🟡 bassa | Segnale senza banda di tolleranza |
+| 34 | Qualità dei dati | O19 | 🟠 media | Nelle barre FX giornaliere di Yahoo la chiusura coincide quasi con l'apertura (scarto mediano 0,2–2% del range, contro ~47% sugli ETF). Il segnale «sulla chiusura» usa di fatto il prezzo di inizio giornata: un ritardo di circa un giorno, e risultati FX poco affidabili |
+| 35 | Qualità dei dati | O20 | ℹ️ nota | Serie continue senza rettifica dei roll: i salti di contratto entrano in PnL e segnali |
+| 36 | Riproducibilità | O16 | 🟠 media | Periodo hardcoded non più scaricabile |
 
 ---
 
-## 10. Riproducibilità
+## 10. Classifica complessiva (scenario A: commissione 0,1%)
+
+### 10.1 Stesso universo e periodo (SPY/QQQ/IWM, giornaliero, 15 strategie)
+
+| # | Strategia | Tipologia | Rend. | Sharpe (rf 0) | Max DD |
+|:--|:--|:--|--:|--:|--:|
+| 1 | O12 Bracket Trend | Trend | +4,74% | 1,23 | −2,75% |
+| 2 | O09 Trailing Stop Trend | Trend | +4,12% | 0,81 | −2,88% |
+| 3 | O11 Trailing Stop-Limit | Trend | +3,77% | 0,80 | −2,81% |
+| 4 | O04 Limit Trend Pullback | Trend | +4,57% | 0,70 | −2,89% |
+| 5 | O18 Signal Change | Trend | +7,95% | 0,65 | −4,94% |
+| 6 | O01 Market SMA Cross | Trend | +7,84% | 0,64 | −4,96% |
+| 7 | O06 Protective Stop Loss | Trend | +6,54% | 0,64 | −3,94% |
+| 8 | O05 Stop Breakout | Breakout | +2,63% | 0,50 | −1,83% |
+| 9 | O08 Stop-Limit Protection | Trend | +4,35% | 0,50 | −3,71% |
+| 10 | O07 Stop-Limit Breakout | Breakout | +2,20% | 0,42 | −2,10% |
+| 11 | O03 Limit RSI Dip | Mean reversion | +3,64% | 0,34 | −7,30% |
+| 12 | O14 OCO Dip or Breakout | Ibrida | +2,08% | 0,28 | −5,01% |
+| 13 | O02 Market RSI Reversion | Mean reversion | −0,34% | −0,01 | −6,67% |
+| 14 | O10 RSI + Trailing Stop | Ibrida | −6,98% | −0,72 | −10,75% |
+| 15 | O13 Bracket RSI Reversion | Mean reversion | −7,03% | −0,99 | −8,09% |
+
+### 10.2 Universi o timeframe diversi (non confrontabili tra loro)
+
+| Strategia | Universo | Rend. | Sharpe | Max DD |
+|:--|:--|--:|--:|--:|
+| O17 Monthly Rotation | 8 ETF, giornaliero | +22,73% | 0,86 | −13,86% |
+| O20 Futures Donchian | 4 future, giornaliero | +1,32% | 0,12 | −14,40% |
+| O19 FX Momentum | 4 coppie FX, giornaliero | −6,78% | −1,23 | −9,63% |
+| O16 30m Breakout | ETF, 30m, 41 sedute | −1,19% | −0,35 | −7,70% |
+| O15 5m Bracket | ETF, 5m, 41 sedute | −9,75% | −7,40 | −9,95% |
+
+**Sintesi sulle 20 strategie a ordini:** sono template didattici, utili per imparare i tipi di ordine e non pronti per operare. Nel campione il trend-following va meglio della mean-reversion, ma con 8–94 trade per strategia e un solo regime di mercato le differenze **non sono statisticamente distinguibili**.
+
+---
+
+## 11. Riproducibilità
 ```bash
 python -m venv venv && ./venv/bin/pip install -e "<quantjourney-bt>[reports,data]"
 ./venv/bin/python wrappers/download_data.py data/etf_2y_daily.csv
@@ -269,6 +344,13 @@ python -m venv venv && ./venv/bin/pip install -e "<quantjourney-bt>[reports,data
 ```
 In `results/` si trovano, per ogni strategia e scenario: curva NAV, blotter dei fill, round-trip, log, più `results.json` con tutte le metriche.
 
+Blocco 4:
+```bash
+./venv/bin/python wrappers/download_batch4.py data
+# un comando per strategia: run_backtests.py <repo> data/<file>.csv results/batch_16_20/o16..o20 <strategia>
+./venv/bin/python wrappers/analyze_batch4.py
+```
+
 *I dati intraday cambiano a ogni download (finestra mobile); il file usato è `data/etf_5m.csv`.*
 
-*Nota su BTC-USD ed EURUSD:* non li ho testati. Il loader locale del repo accetta solo "daily USD equity" e queste 5 strategie sono progettate esplicitamente per ETF azionari.
+*Nota su BTC-USD:* non testato, nessuna delle 20 strategie a ordini lo prevede. EURUSD è coperto da O19.

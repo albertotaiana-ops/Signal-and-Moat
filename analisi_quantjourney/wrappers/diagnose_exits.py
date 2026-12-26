@@ -28,12 +28,15 @@ for name in sys.argv[3].split(","):
             kw.update(api_key=None, email=None, password=None, source="local", local_data=str(DATA),
                       backtest_period=PERIOD, show_text_reports=False, save_text_reports=False,
                       save_portfolio_plots=False, show_portfolio_plots=False)
+            from intraday_payload import repo_specs
+            if repo_specs(kw["instruments"]):
+                kw["contract_specs"] = repo_specs(kw["instruments"])
             super().__init__(**kw); cap["s"] = self
 
         async def _fetch_market_data(self):
-            if self._granularity == "1d":
+            from intraday_payload import build_payload, needs_adapter
+            if not needs_adapter(self._granularity, self.instruments):
                 return await super()._fetch_market_data()
-            from intraday_payload import build_payload
             self._api_response = build_payload(DATA, self.instruments)
             self.session_id = self.dataset_id = None
     setattr(mod, base.__name__, W)

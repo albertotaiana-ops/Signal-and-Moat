@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders17_MonthlyRotationOrders
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, EFA, EEM, TLT, IEF, GLD, DBC, VNQ
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    122,728.20
+  Total Return:         22.73%
+  Ann. Volatility:      13.04%
+  Max Drawdown:        -13.86%
+  Sharpe Ratio:        0.7051
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.14s
+  Data Fetch:            0.03s
+  Data Prep:             0.02s
+  Calculation:           0.06s
+  Reporting:             0.03s
+============================================================
+
