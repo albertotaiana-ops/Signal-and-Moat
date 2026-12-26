@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders15_IntradayBracketReversion5m
+  Backtester: v0.13.1
+  Period:   2026-10-28 → 2026-12-24
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $     90,252.64
+  Total Return:         -9.75%
+  Ann. Volatility:       5.51%
+  Max Drawdown:         -9.95%
+  Sharpe Ratio:      -12.0575
+────────────────────────────────────────────────────────────
+  Runtime Total:         1.49s
+  Data Fetch:            0.06s
+  Data Prep:             0.03s
+  Calculation:           1.35s
+  Reporting:             0.05s
+============================================================
+

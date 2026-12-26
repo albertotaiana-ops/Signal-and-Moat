@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders12_BracketTrend
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    105,140.46
+  Total Return:          5.14%
+  Ann. Volatility:       1.93%
+  Max Drawdown:         -2.66%
+  Sharpe Ratio:        0.2851
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.42s
+  Data Fetch:            0.02s
+  Data Prep:             0.02s
+  Calculation:           0.35s
+  Reporting:             0.02s
+============================================================
+

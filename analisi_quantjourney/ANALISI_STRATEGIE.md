@@ -1,7 +1,7 @@
 # Analisi e classificazione delle strategie: quantjourney-bt
 
 **Repository analizzato:** [QuantJourneyOrg/quantjourney-bt](https://github.com/QuantJourneyOrg/quantjourney-bt), versione `0.13.1`, clone del 27/11/2026, branch `main`
-**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Analisi progressiva a blocchi di 5 file in ordine alfabetico. **Finora coperte 10 strategie:** blocco 1 `example_orders_01` … `05`, blocco 2 `example_orders_06` … `10`.
+**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Analisi progressiva a blocchi di 5 file in ordine alfabetico. **Finora coperte 15 strategie:** blocco 1 `example_orders_01` … `05`, blocco 2 `06` … `10`, blocco 3 `11` … `15`.
 
 ---
 
@@ -38,8 +38,13 @@ Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo 
 | O08 | Stop-Limit Protection | Trend Following | SMA20 incrocia sopra SMA50 (come O01) | Stop-limit di vendita: stop −4%, limite −4,5%; oppure incrocio ribassista | Market + Stop-Limit | ⚠️ −4% (può non eseguire su gap) | ❌ | 15% NAV (cap 25%) | ✅ Funzionante, bug minori |
 | O09 | Trailing Stop Trend | Trend Following | SMA20 incrocia sopra SMA50 (come O01) | Trailing stop 4% dal massimo, oppure incrocio ribassista | Market + Trailing Stop | ✅ trailing 4% | ❌ (trailing) | 15% NAV (cap 25%) | ✅ Funzionante, bug minori |
 | O10 | RSI + Trailing Stop | Mean Reversion (ingresso) e trend (uscita) | RSI14 < 38 | Trailing stop 5%, oppure RSI14 > 65 a mercato | Market + Trailing Stop | ✅ trailing 5% | ❌ (uscita a segnale) | 15% NAV (cap 25%) | 🔴 Funzionante ma con bug di rientro immediato |
+| O11 | Trailing Stop-Limit | Trend Following | SMA20 incrocia sopra SMA50 | Trailing stop-limit (distanza 4%, limite 0,5% sotto lo stop) o incrocio ribassista | Market + Trailing Stop-Limit | ⚠️ trailing (può non eseguire) | ❌ | 15% NAV (cap 25%) | ✅ Funzionante, bug minori |
+| O12 | Bracket Trend | Trend Following | SMA20 incrocia sopra SMA50 | Bracket +6% / −3%, o incrocio ribassista | Bracket | ✅ −3% | ✅ +6% | 15% NAV (cap 25%) | ✅ Funzionante, bug minore |
+| O13 | Bracket RSI Reversion | Mean Reversion | RSI14 < 35 | Bracket +4% / −2%, o RSI14 > 70 | Bracket | ✅ −2% (attivo dalla barra successiva) | ✅ +4% | 15% NAV (cap 25%) | 🔴 Funzionante ma con rientro immediato |
+| O14 | OCO Dip or Breakout | Ibrida (reversion / breakout), senza segnale | Ogni 5 barre: buy-limit −2% e buy-stop +2% in OCO | A tempo: market dopo 10 barre | OCO + Market | ❌ | ❌ | 10% NAV (cap 20%) | ⚠️ Funzionante, ingresso senza filtro |
+| O15 | Intraday 5m Bracket Reversion | Mean Reversion intraday | RSI14 < 30 su barre 5m | Bracket +0,6% / −0,4% | Bracket | ✅ −0,4% | ✅ +0,6% | 20% NAV (cap 25%) | 🔴 Rientro immediato; periodo non riproducibile; serve adattatore dati |
 
-**Asset e timeframe** (comuni a tutte e 10): universo `SPY`, `QQQ`, `IWM` (ETF azionari USA molto liquidi), barre **giornaliere**, periodo originale 2001–2026, benchmark SPY. Le regole sono pensate per ETF azionari long-only. Non c'è nulla di specifico per crypto o FX: niente short, niente lotti.
+**Asset e timeframe** (comuni a O01–O14; O15 usa barre da 5 minuti): universo `SPY`, `QQQ`, `IWM` (ETF azionari USA molto liquidi), barre **giornaliere**, periodo originale 2001–2026, benchmark SPY. Le regole sono pensate per ETF azionari long-only. Non c'è nulla di specifico per crypto o FX: niente short, niente lotti.
 
 **Costi originali:** slippage fisso di 3–5 bps. Commissioni `PerShareCommission($0,005/azione, min $1)` per O01 e O05, `FixedBpsCommission(1 bp)` per O02, O03 e O04.
 
@@ -121,12 +126,52 @@ Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo 
 - **Bug minore:** priorità degli `elif` come O06. Nella barra di aggancio del trailing, un RSI > 65 non genera l'uscita.
 - **Assunzione intrabar:** 6 trailing su 34 sono scattati nella stessa barra che ha fissato il nuovo massimo (vedi O09).
 
+### O11: Trailing Stop-Limit (`example_orders_11_trailing_stop_limit.py`)
+- **Tipologia:** Trend Following. Variante di O09.
+- **Logica:** ingresso sull'incrocio SMA20/SMA50. Poi un trailing **stop-limit**: distanza pari al 4% della chiusura al momento del piazzamento, limite 0,5% (sempre della chiusura) sotto lo stop.
+- **Rischio:** se il prezzo scavalca il limite in gap, l'ordine resta aperto a un limite fisso. Il flag `_has_trail_limit` resta True, quindi la protezione non viene ripiazzata e rimane solo l'uscita a segnale. Nel campione tutte le 12 uscite sono state eseguite.
+- **Stato:** funzionante. Stessi bug minori di O09 (ingresso iniziale senza incrocio, priorità `elif`).
+- **Nota:** la distanza è un **importo fisso in dollari**, non una percentuale: se il prezzo sale, il trailing si stringe in termini relativi. Vale anche l'assunzione intrabar "massimo prima del minimo" descritta per O09.
+
+### O12: Bracket Trend (`example_orders_12_bracket_trend.py`)
+- **Tipologia:** Trend Following con uscite predefinite.
+- **Logica:** ingresso sull'incrocio SMA20/SMA50 con un bracket: take profit limit a +6% e stop a −3%. L'incrocio ribassista cancella il bracket ed esce a mercato. Dopo un'uscita da TP o SL non rientra fino a un nuovo incrocio.
+- **Rischio:** il più definito finora, rapporto rendimento/rischio teorico 2:1. Size 15% NAV.
+- **Stato:** completo e funzionante. Ingresso iniziale senza incrocio come O01.
+- **Note:** TP e SL sono prezzi assoluti calcolati sulla **chiusura del segnale**, non sul prezzo di esecuzione (il motore offrirebbe `take_profit_pct` / `stop_loss_pct`): con un gap all'apertura il rapporto reale si discosta da 2:1.
+
+### O13: Bracket RSI Reversion (`example_orders_13_bracket_rsi_reversion.py`)
+- **Tipologia:** Mean Reversion.
+- **Logica:** con RSI14 < 35 compra con bracket +4% / −2%. Esce a mercato con RSI14 > 70.
+- **Stato:** funzionante, con difetti di logica.
+- **Rientro immediato:** dopo lo stop l'RSI è spesso ancora sotto 35 e la strategia ricompra. **20 stop su 26** sono seguiti da un nuovo ingresso entro 2 barre (stesso problema di O10).
+- **Protezione ritardata:** il motore attiva stop e TP dalla barra successiva all'ingresso. In 10 trade su 39 lo stop era già violato il giorno d'ingresso; l'uscita è avvenuta dopo, in media **2,57% sotto il livello di stop** (peggiore −7,52%, 9 casi). Un bracket reale presso un broker sarebbe attivo subito: qui il backtest è probabilmente **pessimistico**.
+- **Codice mai usato nel test:** l'uscita RSI > 70 non è mai scattata (26 stop, 13 TP).
+
+### O14: OCO Dip or Breakout (`example_orders_14_oco_dip_or_breakout.py`)
+- **Tipologia:** ibrida, di fatto **senza segnale**: nessun indicatore.
+- **Logica:** ogni 5 barre, se flat, piazza due ordini in OCO (buy-limit a −2% e buy-stop a +2% dalla chiusura, validi 5 barre). Il primo eseguito cancella l'altro. Uscita a mercato dopo 10 barre.
+- **Rischio:** nessuno stop né TP. Size 10% NAV.
+- **Stato:** funzionante come dimostrazione degli ordini OCO, non come strategia.
+- **Note:** (1) la cadenza dipende da `bar_count % 5`, quindi dalla **data di inizio** del backtest (non ho misurato quanto); (2) se nella stessa barra sono raggiungibili entrambe le gambe, il motore esegue per prima quella inviata per prima, cioè il limit (prezzo più favorevole): assunzione ottimistica, verificatasi in 2 ingressi su 81.
+
+### O15: Intraday 5m Bracket Reversion (`example_orders_15_intraday_5m_bracket_reversion.py`)
+- **Tipologia:** Mean Reversion intraday.
+- **Logica:** su barre da 5 minuti, con RSI14 < 30 e posizione flat, compra con bracket +0,6% / −0,4%.
+- **Rischio:** stop e target stretti. **Nessuna chiusura di fine giornata:** 22 trade su 182 sono rimasti aperti oltre la seduta, esposti al gap notturno. Size 20% NAV.
+- **Stato:** la logica gira, ma:
+  1. il periodo è scritto a mano (`2026-06-10` → `2026-07-11`), ormai fuori dai ~60 giorni di storico intraday di Yahoo; la funzione `_recent_period()` che calcolerebbe una finestra mobile è definita e **mai usata**;
+  2. rientro immediato: **92 stop su 121** seguiti da un nuovo ingresso entro 2 barre;
+  3. il guadagno target (0,6%) è dello stesso ordine di grandezza dei costi: andata e ritorno allo 0,1% per lato costa 0,2%, un terzo del target.
+
 ---
 
 ## 4. Osservazioni trasversali
 - **Codice pulito e omogeneo.** Le 5 strategie condividono lo stesso scheletro (`_credentials`, `_has_pending`, `_compute_orders`, `main`): sono template didattici, non sistemi di produzione.
 - **Sizing su `bar.close`, esecuzione all'apertura successiva.** Il numero di azioni è calcolato sulla chiusura di *t* ma l'ordine viene eseguito all'apertura di *t+1*. Lo scarto è piccolo e non è un bias. Il `max_position_size` del costruttore fa da cap di sicurezza.
 - **Famiglia SMA20/50 (O01, O06, O08, O09):** stesso ingresso e quattro uscite diverse. È un esperimento controllato utile: confronta nel report l'effetto di stop fisso, stop-limit e trailing sullo stesso segnale. Tutte e quattro condividono il bug dell'ingresso iniziale senza incrocio.
+- **Bracket (O12, O13, O15):** stop e TP si attivano solo dalla barra successiva all'ingresso. È un limite del motore, non delle strategie.
+- **Rientro dopo stop (O10, O13, O15):** le tre strategie che entrano su RSI a *livello* con stop stretto ricomprano subito. È il difetto ricorrente più costoso.
 - **Stop e stato interno:** O06, O08, O09 e O10 tengono un flag (`_has_stop`, `_has_trail`…) invece di interrogare il motore sugli ordini attivi. Funziona, ma è fragile: se un ordine venisse rifiutato o cancellato dal motore, il flag resterebbe True e la posizione resterebbe senza protezione.
 - **Nessuna strategia usa leva o short.** L'esposizione media è bassa (9–35%, vedi risultati), il che rende scorretto il confronto "rendimento assoluto vs buy & hold" senza aggiustare per il rischio.
 - **Overfitting:** le soglie (35/60, 40, 1,5%, 3%, 4%, 20/10 barre) sono valori "tondi" senza ottimizzazione visibile nel codice. Rischio basso di data snooping nei file, ma nessuna validazione out-of-sample inclusa (gli esempi `wf_*` esistono a parte).

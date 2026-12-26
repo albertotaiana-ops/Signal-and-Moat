@@ -98,7 +98,11 @@ def round_trips(trades: pd.DataFrame) -> pd.DataFrame:
 
 
 def metrics(nav: pd.Series, trades: pd.DataFrame, periods: int = 252) -> dict:
-    ret = nav.pct_change().dropna()
+    daily = nav
+    days = pd.DatetimeIndex(nav.index).normalize()
+    if days.duplicated().any():  # intraday: Sharpe su rendimenti giornalieri
+        daily = pd.concat([nav.iloc[:1], nav.groupby(days).last()])
+    ret = daily.pct_change().dropna()
     dd = nav / nav.cummax() - 1
     sharpe = float(ret.mean() / ret.std() * np.sqrt(periods)) if ret.std() > 0 else float("nan")
     rt = round_trips(trades)
@@ -139,6 +143,13 @@ def run_one(name: str, scenario: str, comm_factory) -> dict:
             captured["kwargs"] = {k: repr(v) for k, v in kwargs.items()}
             super().__init__(**kwargs)
             captured["self"] = self
+
+        async def _fetch_market_data(self):
+            if self._granularity == "1d":
+                return await super()._fetch_market_data()
+            from intraday_payload import build_payload
+            self._api_response = build_payload(DATA, self.instruments)
+            self.session_id = self.dataset_id = None
 
     Wrapped.__name__ = base.__name__
     setattr(mod, base.__name__, Wrapped)

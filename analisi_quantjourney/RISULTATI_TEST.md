@@ -1,6 +1,6 @@
-# Risultati dei backtest: quantjourney-bt, strategie O01–O10
+# Risultati dei backtest: quantjourney-bt, strategie O01–O15
 
-> Blocco 1 (O01–O05): §1–§6. **Blocco 2 (O06–O10): §7.** Classifica complessiva: §8. Setup, dati e costi identici per i due blocchi.
+> Blocco 1 (O01–O05): §1–§6. Blocco 2 (O06–O10): §7. **Blocco 3 (O11–O15): §8.** Classifica complessiva: §9. Setup, dati e costi identici, tranne O15 (barre a 5 minuti, §8.4).
 
 ## 1. Setup del test (Step 3)
 
@@ -156,26 +156,103 @@ Benchmark invariati: buy & hold SPY +22,45% con max DD −18,76%; equal-weight +
 
 ---
 
-## 8. Classifica complessiva (10 strategie, scenario A: commissione 0,1%)
+## 8. Blocco 3: strategie O11–O15
 
-| # | Strategia | Tipologia | Rend. | Sharpe (rf 0) | Max DD | Giudizio |
-|:--|:--|:--|--:|--:|--:|:--|
-| 1 | O09 Trailing Stop Trend | Trend | +4,12% | 0,81 | −2,88% | Miglior rapporto rischio/rendimento, esposizione bassa |
-| 2 | O04 Limit Trend Pullback | Trend | +4,57% | 0,70 | −2,89% | Solida, ma sensibile ai costi (72 trade) |
-| 3 | O01 Market SMA Cross | Trend | +7,84% | 0,64 | −4,96% | Rendimento più alto, nessuno stop |
-| 4 | O06 Protective Stop Loss | Trend | +6,54% | 0,64 | −3,94% | Compromesso equilibrato |
-| 5 | O05 Stop Breakout | Breakout | +2,63% | 0,50 | −1,83% | Drawdown minimo, possibile bug sui dati |
-| 6 | O08 Stop-Limit Protection | Trend | +4,35% | 0,50 | −3,71% | Rischio gap non testato dal campione |
-| 7 | O07 Stop-Limit Breakout | Breakout | +2,20% | 0,42 | −2,10% | Fill risk elevato |
-| 8 | O03 Limit RSI Dip | Mean reversion | +3,64% | 0,34 | −7,30% | Win rate 100% illusorio, senza stop |
-| 9 | O02 Market RSI Reversion | Mean reversion | −0,34% | −0,01 | −6,67% | Senza stop, perdite latenti |
-| 10 | O10 RSI + Trailing Stop | Ibrida | −6,98% | −0,72 | −10,75% | Bug di rientro immediato |
+O11–O14 usano lo stesso setup dei blocchi precedenti (`results/batch_11_15/`). O15 richiede dati intraday ed è riportata a parte (§8.4).
 
-**Sintesi:** nel biennio 2025–2026 le strategie **trend-following** (O01, O04, O06, O09) dominano quelle **mean-reversion** (O02, O03, O10), coerentemente con un mercato in forte trend rialzista. Nessuna supera il buy & hold in rendimento assoluto. Tutte, tranne O10, hanno drawdown da 2 a 10 volte inferiori al benchmark.
+### 8.1 Scenario A: commissione 0,1% per trade
+
+| Strategia | Rend. totale | Sharpe (rf 0) | Sharpe motore (rf 2%) | Max DD | Win rate | Trade chiusi | Fill | Costi comm. $ |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| O11 Trailing Stop-Limit | +3,77% | 0,80 | −0,04 | −2,81% | 58,3% | 12 | 24 | 362 |
+| O12 Bracket Trend | **+4,74%** | **1,23** | 0,19 | −2,75% | 66,7% | 12 | 24 | 361 |
+| O13 Bracket RSI Reversion | −7,03% | −0,99 | −1,54 | −8,09% | 33,3% | 39 | 78 | 1.104 |
+| O14 OCO Dip or Breakout | +2,08% | 0,28 | −0,22 | −5,01% | 57,0% | 79 | 160 | 1.575 |
+
+### 8.2 Scenario B: costi originali
+
+| Strategia | Rend. totale | Sharpe (rf 0) | Sharpe motore | Max DD | Win rate | Trade chiusi | Costi comm. $ |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| O11 Trailing Stop-Limit | +4,10% | 0,87 | 0,02 | −2,72% | 58,3% | 12 | 36 |
+| O12 Bracket Trend | +5,14% | 1,32 | 0,29 | −2,66% | 66,7% | 12 | 24 |
+| O13 Bracket RSI Reversion | −6,09% | −0,86 | −1,41 | −7,41% | 33,3% | 39 | 111 |
+| O14 OCO Dip or Breakout | +3,50% | 0,46 | −0,05 | −4,91% | 57,0% | 79 | 160 |
+
+O14 chiude il periodo con 2 posizioni aperte, escluse dal win rate.
+
+### 8.3 Diagnostica e lettura
+
+| Strategia | Esposizione media / max | Uscite | Note |
+|:--|:--|:--|:--|
+| O11 | 11,0% / 45,7% | 12 trailing stop-limit | Tutti eseguiti: rischio gap non testato |
+| O12 | 6,4% / 44,8% | 8 take profit, 4 stop | Nessun TP/SL violato il giorno d'ingresso |
+| O13 | 4,8% / 45,0% | 13 take profit, 26 stop | 20 rientri entro 2 barre dallo stop; 10 stop violati il giorno d'ingresso |
+| O14 | 17,1% / 30,8% | 79 a tempo | 81 ingressi OCO; 100 ordini scaduti |
+
+1. **O12** ha lo Sharpe più alto di tutte le strategie giornaliere (1,23), ma con **12 soli trade** e il 6,4% di esposizione media: il dato è fragile e non basta per preferirla.
+2. **O11 contro O09:** il limite sul trailing non ha cambiato quasi nulla (+3,77% contro +4,12%), perché nel campione non ci sono stati gap oltre il limite.
+3. **O13** è la peggiore delle strategie giornaliere. Stessa debolezza di O10: compra l'ipervenduto con uno stop stretto e ricompra subito.
+4. **O14** non ha un segnale di ingresso. Il suo risultato riflette soprattutto l'esposizione a un mercato rialzista.
+
+### 8.4 O15: intraday 5 minuti
+
+- **Dati:** Yahoo, 41 sedute dal **28/10/2026 al 24/12/2026**, 3.122 barre per simbolo. La finestra del file originale non è più scaricabile.
+- **Adattatore:** `wrappers/intraday_payload.py` aggira il vincolo "solo giornaliero" del loader locale; strategia e motore invariati.
+- **Sharpe** calcolato sui rendimenti giornalieri, annualizzato √252. Su 41 sedute è **statisticamente quasi privo di significato**.
+
+| Scenario | Rendimento | Sharpe (rf 0) | Max DD | Win rate | Trade chiusi | Commissioni $ |
+|:--|--:|--:|--:|--:|--:|--:|
+| A: 0,1% | **−9,75%** | −7,40 | −9,95% | 31,9% | 182 | 6.818 |
+| B: originali | −3,36% | −3,57 | −3,65% | 32,4% | 182 | 364 |
+| Buy & Hold SPY, stesse sedute | −4,16% | −0,87 | −10,89% | | | |
+
+- Volume scambiato circa 7 milioni di $ su 100.000 $ di capitale. Il solo slippage stimato è circa 1.200 $.
+- La perdita resta negativa **anche prima dei costi** (circa −1,8%): non è solo un problema di commissioni.
+- Con lo 0,1% per trade le commissioni da sole valgono il 6,8% del capitale in due mesi.
+- Win rate del 32% contro un pareggio teorico del 40% (target 0,6%, stop 0,4%, **senza** costi).
+
+### 8.5 Bug e bias: blocco 3
+
+| # | Tipo | Strategia | Gravità | Descrizione |
+|:--|:--|:--|:--:|:--|
+| 19 | Look-ahead bias | O11–O15 | ✅ assente | Esecuzione dalla barra successiva al segnale |
+| 20 | Errore di runtime | O15 | ℹ️ atteso | `ValueError: Local data supports daily equity data only` con il loader locale; risolto con l'adattatore |
+| 21 | Bug logico (churn) | O13, O15 | 🔴 alta | Rientro immediato dopo lo stop: 20/26 e 92/121 |
+| 22 | Limite del motore | O12, O13, O15 | 🟠 media | Stop e TP del bracket attivi solo dalla barra successiva all'ingresso. O13: uscita media 2,57% sotto lo stop nei 9 casi violati. O15: 0,07% in 14 casi |
+| 23 | Rischio non gestito | O15 | 🟠 media | Nessuna chiusura a fine seduta: 22 trade tenuti overnight |
+| 24 | Riproducibilità | O15 | 🟠 media | Periodo hardcoded non più scaricabile; `_recent_period()` è codice morto |
+| 25 | Assunzione ottimistica | O14 (motore) | 🟡 bassa | Con entrambe le gambe OCO raggiungibili vince il limit (2 casi su 81) |
+| 26 | Path dependence | O14 | 🟡 bassa | Gli ingressi dipendono dalla data di inizio (`bar_count % 5`) |
+| 27 | Rischio di esecuzione | O11 | 🟡 bassa | Stop-limit non eseguito su gap, protezione non ripiazzata (non verificatosi) |
 
 ---
 
-## 9. Riproducibilità
+## 9. Classifica complessiva (14 strategie giornaliere, scenario A: commissione 0,1%)
+
+O15 è esclusa: periodo e timeframe diversi, non confrontabile.
+
+| # | Strategia | Tipologia | Rend. | Sharpe (rf 0) | Max DD | Giudizio |
+|:--|:--|:--|--:|--:|--:|:--|
+| 1 | O12 Bracket Trend | Trend | +4,74% | 1,23 | −2,75% | Rischio ben definito; solo 12 trade |
+| 2 | O09 Trailing Stop Trend | Trend | +4,12% | 0,81 | −2,88% | Buon rapporto rischio/rendimento, esposizione bassa |
+| 3 | O11 Trailing Stop-Limit | Trend | +3,77% | 0,80 | −2,81% | Quasi identica a O09, con rischio gap in più |
+| 4 | O04 Limit Trend Pullback | Trend | +4,57% | 0,70 | −2,89% | Solida, ma sensibile ai costi |
+| 5 | O01 Market SMA Cross | Trend | +7,84% | 0,64 | −4,96% | Rendimento più alto, nessuno stop |
+| 6 | O06 Protective Stop Loss | Trend | +6,54% | 0,64 | −3,94% | Compromesso equilibrato |
+| 7 | O05 Stop Breakout | Breakout | +2,63% | 0,50 | −1,83% | Drawdown minimo, possibile bug sui dati |
+| 8 | O08 Stop-Limit Protection | Trend | +4,35% | 0,50 | −3,71% | Rischio gap non testato |
+| 9 | O07 Stop-Limit Breakout | Breakout | +2,20% | 0,42 | −2,10% | Fill risk elevato |
+| 10 | O03 Limit RSI Dip | Mean reversion | +3,64% | 0,34 | −7,30% | Win rate 100% illusorio |
+| 11 | O14 OCO Dip or Breakout | Ibrida | +2,08% | 0,28 | −5,01% | Nessun segnale di ingresso |
+| 12 | O02 Market RSI Reversion | Mean reversion | −0,34% | −0,01 | −6,67% | Senza stop |
+| 13 | O10 RSI + Trailing Stop | Ibrida | −6,98% | −0,72 | −10,75% | Rientro immediato |
+| 14 | O13 Bracket RSI Reversion | Mean reversion | −7,03% | −0,99 | −8,09% | Rientro immediato |
+
+**Sintesi:** nel biennio testato le strategie **trend-following** occupano le prime posizioni e quelle **mean-reversion** le ultime. Nessuna batte il buy & hold in rendimento assoluto. Le differenze di Sharpe tra le prime posizioni, con 12–72 trade, **non sono statisticamente distinguibili**.
+
+---
+
+## 10. Riproducibilità
 ```bash
 python -m venv venv && ./venv/bin/pip install -e "<quantjourney-bt>[reports,data]"
 ./venv/bin/python wrappers/download_data.py data/etf_2y_daily.csv
@@ -184,7 +261,14 @@ python -m venv venv && ./venv/bin/pip install -e "<quantjourney-bt>[reports,data
 ./venv/bin/python wrappers/run_backtests.py <quantjourney-bt> data/etf_2y_daily.csv results/batch_06_10 \
   example_orders_06_stop_loss_protection,example_orders_07_stop_limit_breakout,example_orders_08_stop_limit_protection,example_orders_09_trailing_stop_trend,example_orders_10_trailing_stop_rsi
 ./venv/bin/python wrappers/diagnose_exits.py <quantjourney-bt> data/etf_2y_daily.csv <strategie separate da virgola>
+# blocco 3
+./venv/bin/python wrappers/run_backtests.py <quantjourney-bt> data/etf_2y_daily.csv results/batch_11_15 \
+  example_orders_11_trailing_stop_limit,example_orders_12_bracket_trend,example_orders_13_bracket_rsi_reversion,example_orders_14_oco_dip_or_breakout
+./venv/bin/python wrappers/download_intraday.py data/etf_5m.csv
+./venv/bin/python wrappers/run_backtests.py <quantjourney-bt> data/etf_5m.csv results/batch_11_15_intraday example_orders_15_intraday_5m_bracket_reversion
 ```
 In `results/` si trovano, per ogni strategia e scenario: curva NAV, blotter dei fill, round-trip, log, più `results.json` con tutte le metriche.
+
+*I dati intraday cambiano a ogni download (finestra mobile); il file usato è `data/etf_5m.csv`.*
 
 *Nota su BTC-USD ed EURUSD:* non li ho testati. Il loader locale del repo accetta solo "daily USD equity" e queste 5 strategie sono progettate esplicitamente per ETF azionari.

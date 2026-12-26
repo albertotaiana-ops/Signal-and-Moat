@@ -1,0 +1,21 @@
+
+============================================================
+  Strategy: ExampleOrders14_OCODipOrBreakout
+  Backtester: v0.13.1
+  Period:   2024-11-27 → 2026-11-25
+  Assets:   SPY, QQQ, IWM
+────────────────────────────────────────────────────────────
+  Initial NAV:  $    100,000.00
+  Final NAV:    $    102,083.70
+  Total Return:          2.08%
+  Ann. Volatility:       3.97%
+  Max Drawdown:         -5.01%
+  Sharpe Ratio:       -0.2216
+────────────────────────────────────────────────────────────
+  Runtime Total:         0.09s
+  Data Fetch:            0.01s
+  Data Prep:             0.01s
+  Calculation:           0.05s
+  Reporting:             0.02s
+============================================================
+

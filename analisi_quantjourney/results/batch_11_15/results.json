@@ -1,0 +1,171 @@
+{
+  "period": {
+    "start": "2024-11-27",
+    "end": "2026-11-25"
+  },
+  "data_file": "etf_2y_daily.csv",
+  "strategies": {
+    "example_orders_11_trailing_stop_limit|originale": {
+      "total_return_pct": 4.095300716545736,
+      "sharpe": 0.8736769842830814,
+      "max_drawdown_pct": -2.7159908055799042,
+      "n_fills": 24,
+      "n_round_trips": 12,
+      "win_rate_pct": 58.333333333333336,
+      "total_costs": 36.17151877778415,
+      "final_nav": 104095.30071654574,
+      "open_positions_at_end": 0,
+      "engine_sharpe": 0.023232830177858946,
+      "commission_scheme": "FixedBpsCommission(bps=1.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    },
+    "example_orders_11_trailing_stop_limit|comm_0.1pct": {
+      "total_return_pct": 3.76975704754563,
+      "sharpe": 0.8030745167429488,
+      "max_drawdown_pct": -2.8076036258837367,
+      "n_fills": 24,
+      "n_round_trips": 12,
+      "win_rate_pct": 58.333333333333336,
+      "total_costs": 361.7151877778415,
+      "final_nav": 103769.75704754563,
+      "open_positions_at_end": 0,
+      "engine_sharpe": -0.04374687306289888,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    },
+    "example_orders_12_bracket_trend|originale": {
+      "total_return_pct": 5.140457885505012,
+      "sharpe": 1.3217214407234288,
+      "max_drawdown_pct": -2.6629085739377945,
+      "n_fills": 24,
+      "n_round_trips": 12,
+      "win_rate_pct": 66.66666666666666,
+      "total_costs": 24.0,
+      "final_nav": 105140.45788550502,
+      "open_positions_at_end": 0,
+      "engine_sharpe": 0.2851451687396046,
+      "commission_scheme": "PerShareCommission(cost_per_share=0.005, min_per_order=1.0, max_pct=0.005)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    },
+    "example_orders_12_bracket_trend|comm_0.1pct": {
+      "total_return_pct": 4.737832690107036,
+      "sharpe": 1.2324254023455623,
+      "max_drawdown_pct": -2.7495236975671022,
+      "n_fills": 24,
+      "n_round_trips": 12,
+      "win_rate_pct": 66.66666666666666,
+      "total_costs": 360.60502597197603,
+      "final_nav": 104737.83269010702,
+      "open_positions_at_end": 0,
+      "engine_sharpe": 0.18624629007361954,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    },
+    "example_orders_13_bracket_rsi_reversion|originale": {
+      "total_return_pct": -6.092755343047229,
+      "sharpe": -0.8577481667430101,
+      "max_drawdown_pct": -7.414402020311717,
+      "n_fills": 78,
+      "n_round_trips": 39,
+      "win_rate_pct": 33.33333333333333,
+      "total_costs": 111.06387748820059,
+      "final_nav": 93907.24465695277,
+      "open_positions_at_end": 0,
+      "engine_sharpe": -1.409604936870451,
+      "commission_scheme": "FixedBpsCommission(bps=1.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    },
+    "example_orders_13_bracket_rsi_reversion|comm_0.1pct": {
+      "total_return_pct": -7.031017143053697,
+      "sharpe": -0.9909378875745026,
+      "max_drawdown_pct": -8.088937684236242,
+      "n_fills": 78,
+      "n_round_trips": 39,
+      "win_rate_pct": 33.33333333333333,
+      "total_costs": 1104.0705070962256,
+      "final_nav": 92968.9828569463,
+      "open_positions_at_end": 0,
+      "engine_sharpe": -1.5392120848417532,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    },
+    "example_orders_14_oco_dip_or_breakout|originale": {
+      "total_return_pct": 3.4957080501634152,
+      "sharpe": 0.45843955235268025,
+      "max_drawdown_pct": -4.913464818502089,
+      "n_fills": 160,
+      "n_round_trips": 79,
+      "win_rate_pct": 56.9620253164557,
+      "total_costs": 160.0,
+      "final_nav": 103495.70805016342,
+      "open_positions_at_end": 2,
+      "engine_sharpe": -0.0471932511427664,
+      "commission_scheme": "PerShareCommission(cost_per_share=0.005, min_per_order=1.0, max_pct=0.005)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    },
+    "example_orders_14_oco_dip_or_breakout|comm_0.1pct": {
+      "total_return_pct": 2.0836978938852058,
+      "sharpe": 0.28211652368479295,
+      "max_drawdown_pct": -5.011088105502015,
+      "n_fills": 160,
+      "n_round_trips": 79,
+      "win_rate_pct": 56.9620253164557,
+      "total_costs": 1574.5707620362605,
+      "final_nav": 102083.69789388521,
+      "open_positions_at_end": 2,
+      "engine_sharpe": -0.22159249660971653,
+      "commission_scheme": "FixedBpsCommission(bps=10.0, min_per_order=0.0)",
+      "slippage_model": "FixedBpsSlippage(bps=5.0)"
+    }
+  },
+  "errors": {
+    "example_orders_15_intraday_5m_bracket_reversion|originale": "Traceback (most recent call last):\n  File \"/home/user/Signal-and-Moat/analisi_quantjourney/wrappers/run_backtests.py\", line 187, in main\n    results[\"strategies\"][key] = run_one(name, scen, factory)\n                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/Signal-and-Moat/analisi_quantjourney/wrappers/run_backtests.py\", line 148, in run_one\n    asyncio.run(mod.main())\n    ~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/asyncio/runners.py\", line 196, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"/usr/local/lib/python3.13/asyncio/runners.py\", line 119, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/usr/local/lib/python3.13/asyncio/base_events.py\", line 726, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"/tmp/claude-0/-home-user-Signal-and-Moat/d3fee623-2ff1-5a66-89e7-ec922e9e9552/scratchpad/quantjourney-bt/strategies/example_orders_15_intraday_5m_bracket_reversion.py\", line 118, in main\n    await strategy.run_strategy()\n  File \"/tmp/claude-0/-home-user-Signal-and-Moat/d3fee623-2ff1-5a66-89e7-ec922e9e9552/scratchpad/quantjourney-bt/backtester/core.py\", line 2372, in run_strategy\n    await self._fetch_market_data()\n  File \"/tmp/claude-0/-home-user-Signal-and-Moat/d3fee623-2ff1-5a66-89e7-ec922e9e9552/scratchpad/quantjourney-bt/backtester/mixins/sdk_client.py\", line 232, in _fetch_market_data\n    raise ValueError(\"Local data supports daily equity data only\")\nValueError: Local data supports daily equity data only\n",
+    "example_orders_15_intraday_5m_bracket_reversion|comm_0.1pct": "Traceback (most recent call last):\n  File \"/home/user/Signal-and-Moat/analisi_quantjourney/wrappers/run_backtests.py\", line 187, in main\n    results[\"strategies\"][key] = run_one(name, scen, factory)\n                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/Signal-and-Moat/analisi_quantjourney/wrappers/run_backtests.py\", line 148, in run_one\n    asyncio.run(mod.main())\n    ~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/asyncio/runners.py\", line 196, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"/usr/local/lib/python3.13/asyncio/runners.py\", line 119, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/usr/local/lib/python3.13/asyncio/base_events.py\", line 726, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"/tmp/claude-0/-home-user-Signal-and-Moat/d3fee623-2ff1-5a66-89e7-ec922e9e9552/scratchpad/quantjourney-bt/strategies/example_orders_15_intraday_5m_bracket_reversion.py\", line 118, in main\n    await strategy.run_strategy()\n  File \"/tmp/claude-0/-home-user-Signal-and-Moat/d3fee623-2ff1-5a66-89e7-ec922e9e9552/scratchpad/quantjourney-bt/backtester/core.py\", line 2372, in run_strategy\n    await self._fetch_market_data()\n  File \"/tmp/claude-0/-home-user-Signal-and-Moat/d3fee623-2ff1-5a66-89e7-ec922e9e9552/scratchpad/quantjourney-bt/backtester/mixins/sdk_client.py\", line 232, in _fetch_market_data\n    raise ValueError(\"Local data supports daily equity data only\")\nValueError: Local data supports daily equity data only\n"
+  },
+  "benchmarks": {
+    "Buy&Hold IWM": {
+      "total_return_pct": 13.945166323436187,
+      "sharpe": 0.41691185946096126,
+      "max_drawdown_pct": -27.344225467906757,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 113945.16632343619,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold QQQ": {
+      "total_return_pct": 26.725884149239644,
+      "sharpe": 0.6228507057967029,
+      "max_drawdown_pct": -22.768316426060984,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 126725.88414923965,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold SPY": {
+      "total_return_pct": 22.445344086172202,
+      "sharpe": 0.67060925380962,
+      "max_drawdown_pct": -18.75524253103079,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 122445.3440861722,
+      "open_positions_at_end": 0
+    },
+    "Buy&Hold EW (SPY/QQQ/IWM)": {
+      "total_return_pct": 21.03879818628267,
+      "sharpe": 0.5834094471346278,
+      "max_drawdown_pct": -21.6845822937048,
+      "n_fills": 0,
+      "n_round_trips": 0,
+      "win_rate_pct": NaN,
+      "total_costs": 0.0,
+      "final_nav": 121038.79818628267,
+      "open_positions_at_end": 0
+    }
+  }
+}
