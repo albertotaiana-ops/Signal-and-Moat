@@ -382,16 +382,62 @@ Posizioni aperte a fine periodo, escluse dal win rate: O16 1, O17 3, O19 4, O20 
 
 ---
 
-## Da approfondire (segnate su richiesta)
+## 13. Verifica di O17 sul periodo lungo
 
-### O17 Monthly Rotation
-Risultato nel campione (scenario A): +22,73%, Sharpe 0,86, max DD −13,86%, con 8 trade chiusi. Nella finestra attiva il buy & hold equal-weight fa +13,13%.
+Dati Yahoo dal 06/02/2006, metriche dal 2007, fino al 25/11/2026, commissione 0,1%. Script `wrappers/verify_o17.py`, risultati in `results/o17/`.
 
-Verifiche da fare prima di fidarsi, **non ancora eseguite**:
-1. backtest sul periodo originale del file (2007–2026), che include 2008, 2020 e 2022;
-2. sensibilità a `LOOKBACK` (126) e `TOP_N` (3), e al giorno di ribilanciamento;
-3. confronto con buy & hold equal-weight sullo stesso periodo;
-4. effetto della leva involontaria (fino a 109%) e del mancato ribilanciamento delle posizioni mantenute.
+| Test | CAGR | Sharpe (rf 0) | Max DD |
+|:--|--:|--:|--:|
+| Periodo originale del file 2007–2025, costi originali | 8,62% | 0,68 | −28,22% |
+| Periodo originale del file 2007–2025, 0,1% | 8,07% | 0,64 | −29,41% |
+| 2007–2026 con riscaldamento | 8,36% | 0,63 | −29,41% |
+| di cui 2007–2016 / 2017–2026 | 9,22% / 7,48% | 0,66 / 0,60 | −21,09% / −29,41% |
+| Variante senza leva | 7,96% | 0,63 | −29,17% |
+| Buy & hold SPY | 10,48% | 0,61 | −55,19% |
+| 8 ETF equal-weight, ribilanciati ogni mese | 6,23% | 0,55 | −37,46% |
+| 60/40 SPY/IEF, ribilanciato ogni mese | 8,00% | **0,76** | −32,17% |
+
+**Sensibilità ai parametri** (da aprile 2007)
+- 16 combinazioni di `LOOKBACK` (63–252) e `TOP_N` (2–5): Sharpe da 0,44 a 0,77, max DD da −22,7% a −38,2%. I valori del file (126, 3) danno 0,63: una scelta nella media.
+- Giorno di ribilanciamento (barra del mese 0, 4, 9, 14): Sharpe 0,63 / 0,63 / **0,47** / 0,60. Il risultato dipende in parte dal giorno scelto.
+
+**Lettura:** la O17 regge sul periodo lungo, con drawdown circa dimezzato rispetto a SPY (nel 2008: +14% contro −37%), ma rende meno di SPY e **non batte un semplice 60/40**. Nel 2022 ha perso il 18% come SPY. Resta un universo di ETF scelto con il senno di poi. L'esposizione supera il 100% nel 98% dei giorni (media 104%, massimo 117%); non ho verificato se il motore addebita un costo sulla cassa negativa.
+
+## 14. Combinazioni di O17 con W01–W05
+
+**Regole fissate prima di vedere i risultati:** capitale in parti uguali, ribilanciato a fine mese (0,1% sul capitale spostato); tutte le 57 combinazioni da 2 a 6; scelta sul 2007–2016, controllo sul 2017–2026. Si combinano le curve NAV (`wrappers/combine.py`, `results/combo/`), non un portafoglio eseguito con ordini netti. Le gambe W sono senza slippage.
+
+**Strategie singole sul periodo lungo** (02/04/2007 → 25/11/2026)
+
+| | CAGR | Sharpe | Max DD |
+|:--|--:|--:|--:|
+| O17 | 8,28% | 0,63 | −29,41% |
+| W01 | 8,56% | 0,66 | −32,88% |
+| W02 | 4,70% | 0,50 | −19,79% |
+| W03 | 6,20% | 0,46 | **−49,75%** |
+| W04 | 2,55% | 0,24 | −42,85% |
+| W05 | 5,42% | 0,69 | −20,44% |
+
+**Combinazioni principali**
+
+| Combinazione | CAGR | Sharpe | Max DD | Sharpe 07–16 | Sharpe 17–26 | Ultimi 2 anni: CAGR / Sharpe / DD |
+|:--|--:|--:|--:|--:|--:|:--|
+| **O17+W01+W05** | 7,58% | **0,75** | **−21,05%** | 0,75 | 0,75 | 9,51% / 0,92 / −9,38% |
+| O17+W01 | 8,58% | 0,72 | −25,41% | 0,72 | 0,72 | 10,19% / 0,85 / −11,03% |
+| O17+W05 | 6,94% | 0,70 | −20,60% | 0,72 | 0,69 | 12,09% / 1,09 / −10,11% |
+| W01+W05 | 7,10% | 0,73 | −23,60% | 0,69 | 0,77 | 6,20% / 0,67 / −10,62% |
+| O17+W03+W05 | 6,89% | 0,71 | −25,73% | 0,62 | 0,79 | 10,73% / 1,05 / −9,01% |
+| Tutte e sei | 6,21% | 0,62 | −24,88% | 0,56 | 0,69 | 8,76% / 0,82 / −10,15% |
+| *60/40 SPY/IEF* | 8,04% | 0,76 | −32,17% | 0,65 | 0,87 | 7,53% / 0,74 / −10,57% |
+| *Buy & hold SPY* | 10,57% | 0,61 | −55,19% | 0,43 | 0,82 | 10,53% / 0,66 / −18,75% |
+
+**Lettura**
+1. **O17+W01+W05** è prima sia sulla prima metà sia sul periodo intero, con Sharpe uguale nelle due metà (0,75).
+2. Rispetto al 60/40 ha Sharpe pari (0,75 contro 0,76), drawdown molto più basso (−21% contro −32%) e circa 0,5 punti l'anno in meno. Nel 2017–2026 il 60/40 ha fatto meglio (0,87 contro 0,75).
+3. Il vantaggio della combinazione è la **riduzione del drawdown**, non un rendimento in più.
+4. O17 e W02 sono quasi la stessa cosa (correlazione 0,85). La meno correlata a O17 è W03 (0,25), che però da sola arriva a −50%.
+5. Aggiungere tutto peggiora: W04 abbassa il risultato.
+6. Cautele: 57 combinazioni provate, correlazione di rango dello Sharpe tra le due metà solo 0,59; le differenze di pochi centesimi di Sharpe non sono significative. Anche le strategie di partenza sono state scelte conoscendo il periodo.
 
 ---
 
@@ -422,3 +468,11 @@ Blocco 4:
 *I dati intraday cambiano a ogni download (finestra mobile); il file usato è `data/etf_5m.csv`.*
 
 *Nota su BTC-USD:* non testato, nessuna delle 20 strategie a ordini lo prevede. EURUSD è coperto da O19.
+
+**Periodo lungo e combinazioni**
+```bash
+./venv/bin/python wrappers/download_long.py data
+./venv/bin/python wrappers/verify_o17.py <quantjourney-bt@8d1a600> data/etf8_2006_daily.csv results/o17
+EVAL_START=2007-04-02 ./venv/bin/python wrappers/run_weights.py <repo> <dir_w_long> <csv>:<strategia> ...   # sectors_2005 per W01/W03, etf8_2006 per le altre
+./venv/bin/python wrappers/combine.py <dir_w_long> results/o17/o17_nav_2006_2026.csv data/etf8_2006_daily.csv results/combo
+```

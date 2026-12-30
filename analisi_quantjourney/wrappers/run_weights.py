@@ -6,7 +6,7 @@ quelli originali: si cambiano solo fonte dati, periodo, costi e report.
 
 Uso: python wrappers/run_weights.py <repo> <out_dir> <csv>:<strategia> [...]
 """
-import asyncio, contextlib, importlib.util, io, json, sys
+import asyncio, contextlib, importlib.util, io, json, os, sys
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +18,7 @@ sys.path.insert(0, str(REPO))
 from backtester import Backtester  # noqa: E402
 from backtester.portfolio.weight_cost import FixedBpsWeightCostModel  # noqa: E402
 
-EVAL_START = pd.Timestamp("2024-11-27")
+EVAL_START = pd.Timestamp(os.environ.get("EVAL_START", "2024-11-27"))
 SCENARIOS = {"originale": None, "comm_0.1pct": 10.0}  # bps per operazione
 
 
