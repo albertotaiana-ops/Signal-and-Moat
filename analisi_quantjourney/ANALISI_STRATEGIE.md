@@ -1,7 +1,7 @@
 # Analisi e classificazione delle strategie: quantjourney-bt
 
 **Repository analizzato:** [QuantJourneyOrg/quantjourney-bt](https://github.com/QuantJourneyOrg/quantjourney-bt), versione `0.13.1`, clone del 27/11/2026, branch `main`
-**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Analisi progressiva a blocchi di 5 file in ordine alfabetico. **Finora coperte 20 strategie (tutte quelle a ordini):** blocco 1 `example_orders_01` … `05`, blocco 2 `06` … `10`, blocco 3 `11` … `15`, blocco 4 `16` … `20`.
+**Perimetro:** la cartella `/strategies` contiene **51 strategie** (26 a pesi, 20 a ordini, 5 walk-forward). Analisi progressiva a blocchi di 5 file in ordine alfabetico. **Strategie a pesi: coperte W01–W05 (§5).** **Strategie a ordini: tutte le 20 coperte:** blocco 1 `example_orders_01` … `05`, blocco 2 `06` … `10`, blocco 3 `11` … `15`, blocco 4 `16` … `20`.
 
 ---
 
@@ -213,3 +213,26 @@ Ne segue che un ordine generato sulla chiusura di *t* può essere eseguito solo 
 - **Stop e stato interno:** O06, O08, O09 e O10 tengono un flag (`_has_stop`, `_has_trail`…) invece di interrogare il motore sugli ordini attivi. Funziona, ma è fragile: se un ordine venisse rifiutato o cancellato dal motore, il flag resterebbe True e la posizione resterebbe senza protezione.
 - **Leva e short (O01–O15):** nessuna. Cambia nel blocco 4: O16 e O17 usano leva involontaria, O19 e O20 vanno short. L'esposizione media è bassa (9–35%, vedi risultati), il che rende scorretto il confronto "rendimento assoluto vs buy & hold" senza aggiustare per il rischio.
 - **Overfitting:** le soglie (35/60, 40, 1,5%, 3%, 4%, 20/10 barre) sono valori "tondi" senza ottimizzazione visibile nel codice. Rischio basso di data snooping nei file, ma nessuna validazione out-of-sample inclusa (gli esempi `wf_*` esistono a parte).
+
+---
+
+## 5. Strategie a pesi: W01–W05
+
+Qui la strategia non invia ordini: calcola **pesi obiettivo** e il motore ribilancia secondo una politica (calendario, soglia di scostamento).
+
+**Modello di esecuzione** (`core.py`, `portfolio/rebalance.py`): il peso calcolato alla chiusura *t−1* viene eseguito alla chiusura *t* (`shift(1)`) e rende da *t+1*. **Nessun look-ahead**, con un giorno di ritardo. Il motore tiene un **5% in cassa**. In modalità pesi `max_position_size` **è applicato**. Costo di default 1 bp, **nessuno slippage**.
+
+| # | Strategia | Tipologia | Ingresso / uscita | Ribilanciamento | Universo | Stop / TP | Sizing | Stato |
+|:--|:--|:--|:--|:--|:--|:--:|:--|:--|
+| W01 | Daily SMA Trend | Trend Following | Dentro se SMA50 > SMA200 | Giornaliero | 9 ETF settoriali | ❌ | Equal-weight tra gli attivi, max 25% | ✅ Funzionante |
+| W02 | Monthly Trend + Drift | Trend Following | Come W01 | Fine mese o scostamento > 5% | 8 ETF multi-asset | ❌ | Equal-weight, max 30% | ✅ Funzionante |
+| W03 | Weekly RSI Reversion | Mean Reversion | Entra con RSI14 < 35, esce con RSI14 > 60 | Venerdì | 9 ETF settoriali | ❌ | Equal-weight, max 25% | ⚠️ Funzionante, senza stop |
+| W04 | Quarterly Dual Momentum | Momentum relativo + assoluto | Top 2 per rendimento a 252 barre, solo se positivo | Fine trimestre | 8 ETF multi-asset | ❌ | 50% ciascuno | ✅ Funzionante, molto concentrata |
+| W05 | Monthly Inverse Vol | Risk budgeting (sempre long) | Nessun segnale: sempre investita | Fine mese | 8 ETF multi-asset | ❌ | Inverso della volatilità a 63 barre, max 35% | ✅ Funzionante |
+
+**Note sul codice**
+- **W01, W02:** il tetto per peso (`clip`) non ridistribuisce l'eccedenza: con meno di 4 asset attivi il resto rimane in cassa.
+- **W03:** lo stato è calcolato ogni giorno ma eseguito solo il venerdì, quindi un segnale nato e chiuso in settimana viene ignorato. Il ciclo `iterrows` è corretto ma lento su storici lunghi (candidato a refactoring).
+- **W04:** con due soli asset al 50% il rischio di concentrazione è alto. La scelta usa il dato del giorno prima della fine trimestre.
+- **W05:** non è una strategia di timing, è un modo di pesare un paniere.
+

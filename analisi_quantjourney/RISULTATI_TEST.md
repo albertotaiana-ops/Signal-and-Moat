@@ -327,6 +327,61 @@ Posizioni aperte a fine periodo, escluse dal win rate: O16 1, O17 3, O19 4, O20 
 
 ---
 
+## 12. Strategie a pesi: W01–W05
+
+**Setup:** dati Yahoo dal **03/01/2022** (riscaldamento) e metriche misurate solo su **27/11/2024 → 25/11/2026**. Wrapper `wrappers/run_weights.py`, risultati in `results/batch_w01_05/`. Scenario A: 0,1% per operazione (`FixedBpsWeightCostModel`). Scenario B: default del motore, 1 bp. **Senza slippage**, a differenza delle strategie a ordini: i due gruppi non sono direttamente confrontabili.
+
+| Strategia | Scenario | Rend. | Sharpe (rf 0) | Max DD | Win rate | Posizioni chiuse | Ribilanciamenti | Operazioni | Costi $ |
+|:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| W01 Daily SMA | A | +8,95% | 0,40 | −16,05% | 46,7% | 15 | 500 | 3.505 | 1.298 |
+| | B | +9,91% | 0,44 | −15,91% | 46,7% | 15 | 500 | 3.505 | 132 |
+| W02 Monthly Drift | A | +15,73% | 0,71 | −12,71% | 41,7% | 12 | 43 | 262 | 788 |
+| | B | +16,46% | 0,74 | −12,67% | 41,7% | 12 | 43 | 262 | 80 |
+| W03 Weekly RSI | A | +15,75% | 0,61 | −14,17% | 75,6% | 41 | 104 | 328 | 2.992 |
+| | B | +17,91% | 0,68 | −14,08% | 75,6% | 41 | 104 | 328 | 311 |
+| W04 Dual Momentum | A | +15,72% | 0,53 | −24,20% | 60,0% | 5 | 8 | 21 | 741 |
+| | B | +16,23% | 0,54 | −24,07% | 60,0% | 5 | 8 | 21 | 74 |
+| W05 Inverse Vol | A | **+16,39%** | **1,00** | **−7,04%** | n/d | 0 | 24 | 192 | 248 |
+| | B | +16,60% | 1,01 | −7,01% | n/d | 0 | 24 | 192 | 25 |
+
+*Win rate:* calcolato sulle posizioni chiuse (peso da positivo a zero) nella finestra; quelle già aperte all'inizio sono valorizzate dal primo giorno. Le posizioni ancora aperte non sono incluse. W05 non chiude mai, quindi il dato non esiste.
+
+**Benchmark, buy & hold equal-weight sulla stessa finestra**
+
+| Universo | Rend. | Sharpe | Max DD |
+|:--|--:|--:|--:|
+| 9 settoriali (W01, W03) | +20,27% | 0,75 | −15,74% |
+| 8 multi-asset (W02, W04, W05) | +22,47% | 0,98 | −11,11% |
+
+**Lettura**
+1. **Nessuna batte il proprio benchmark in rendimento.**
+2. **W05** è l'unica che migliora il profilo di rischio: Sharpe circa pari (1,00 contro 0,98), drawdown −7% contro −11%, a fronte di 6 punti di rendimento in meno.
+3. **W01** ribilancia ogni giorno (3.505 operazioni) e ottiene il risultato peggiore.
+4. **W04** ha il drawdown più alto (−24%): due soli asset in portafoglio.
+5. **W03:** win rate alto ma senza stop loss, stessa cautela di O02 e O03.
+
+**Bug e bias**
+
+| # | Tipo | Strategia | Gravità | Descrizione |
+|:--|:--|:--|:--:|:--|
+| 37 | Look-ahead bias | W01–W05 | ✅ assente | `shift(1)` sui pesi |
+| 38 | Errori di runtime | W01–W05 | ✅ nessuno | |
+| 39 | Concentrazione | W04 | 🟠 media | Due asset, peso fino al 54% per deriva tra trimestri |
+| 40 | Costi ottimistici di default | Modalità pesi | 🟠 media | 1 bp e nessuno slippage |
+| 41 | Turnover | W01 | 🟡 bassa | Ribilanciamento giornaliero senza soglia |
+| 42 | Nessuno stop loss | W01–W05 | ℹ️ nota | Uscite solo a segnale o a calendario |
+
+**Riproduzione**
+```bash
+./venv/bin/python wrappers/download_weights.py data
+./venv/bin/python wrappers/run_weights.py <quantjourney-bt@8d1a600> results/batch_w01_05 \
+  data/sectors_long_daily.csv:example_weights_01_sma_daily data/etf8_long_daily.csv:example_weights_02_monthly_drift_etf \
+  data/sectors_long_daily.csv:example_weights_03_weekly_rsi_reversion data/etf8_long_daily.csv:example_weights_04_quarterly_dual_momentum \
+  data/etf8_long_daily.csv:example_weights_05_monthly_inverse_vol
+```
+
+---
+
 ## Da approfondire (segnate su richiesta)
 
 ### O17 Monthly Rotation
