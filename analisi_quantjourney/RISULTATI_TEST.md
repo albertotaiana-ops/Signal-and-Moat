@@ -327,6 +327,19 @@ Posizioni aperte a fine periodo, escluse dal win rate: O16 1, O17 3, O19 4, O20 
 
 ---
 
+## Da approfondire (segnate su richiesta)
+
+### O17 Monthly Rotation
+Risultato nel campione (scenario A): +22,73%, Sharpe 0,86, max DD −13,86%, con 8 trade chiusi. Nella finestra attiva il buy & hold equal-weight fa +13,13%.
+
+Verifiche da fare prima di fidarsi, **non ancora eseguite**:
+1. backtest sul periodo originale del file (2007–2026), che include 2008, 2020 e 2022;
+2. sensibilità a `LOOKBACK` (126) e `TOP_N` (3), e al giorno di ribilanciamento;
+3. confronto con buy & hold equal-weight sullo stesso periodo;
+4. effetto della leva involontaria (fino a 109%) e del mancato ribilanciamento delle posizioni mantenute.
+
+---
+
 ## 11. Riproducibilità
 ```bash
 python -m venv venv && ./venv/bin/pip install -e "<quantjourney-bt>[reports,data]"
